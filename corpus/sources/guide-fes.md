@@ -50,7 +50,7 @@ Conseils pratiques : Pour une famille avec une personne à mobilité réduite, u
 - Accessibilité PMR : difficile (le premier jour se fait à pied dans la médina)
 - Public : adultes, familles avec grands enfants
 - Saison idéale : toute l'année
-- Prix indicatif : 120 MAD par personne (entrées des monuments, hors achats et guide)
+- Prix indicatif : 130 MAD par personne (entrées des monuments et pourboire des tanneries, hors achats et guide)
 Description : Jour 1, la médina des artisans : entrée par Bab Boujloud, visite de la médersa Bou Inania, descente de la Talaa Kebira à travers les souks, musée Nejjarine des arts et métiers du bois, médersa Al-Attarine, place Seffarine des dinandiers, puis les tanneries Chouara en fin de matinée ou en début d'après-midi. Jour 2, les ateliers et les palais : coopératives de potiers et de zellige d'Aïn Nokbi le matin, musée Batha et ses céramiques, portes du palais Dar el-Makhzen et Mellah l'après-midi, coucher de soleil aux tombeaux mérinides.
 Conseils pratiques : Prévoyez de la place dans vos bagages et négociez sans hâte : le marchandage fait partie de l'usage dans les souks. Demandez à voir les artisans au travail avant d'acheter.
 
@@ -61,7 +61,7 @@ Conseils pratiques : Prévoyez de la place dans vos bagages et négociez sans h�
 - Accessibilité PMR : bonne (étapes accessibles en voiture, peu de marche)
 - Public : seniors, familles avec grands-parents
 - Saison idéale : toute l'année
-- Prix indicatif : 60 MAD par personne (entrées, hors transport et guide)
+- Prix indicatif : 30 MAD par personne (entrée du musée Batha, hors transport et guide)
 Description : Jour 1 : panorama sur la médina depuis les tombeaux mérinides, rejoints en voiture ; ateliers de potiers d'Aïn Nokbi, de plain-pied ; déjeuner en ville nouvelle. Jour 2 : esplanade et portes du palais Dar el-Makhzen ; jardin Jnan Sbil ; jardin du musée Batha ; place Seffarine rejointe en taxi par la place R'cif, à quelques minutes de marche.
 Conseils pratiques : Réservez un chauffeur pour la journée plutôt que des taxis successifs. Les tanneries, vues depuis des terrasses en étage, et les médersas, avec leurs marches, sont à réserver aux autres membres du groupe pendant une pause du parent à mobilité réduite.
 
