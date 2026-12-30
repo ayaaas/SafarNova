@@ -11,5 +11,18 @@
     "version": 1,
     "date_maj": "2026-12-30",
     "actif": true
+  },
+  {
+    "document_id": "guide-fes",
+    "titre": "Guide de Fès",
+    "fichier": "destinations/guide-fes.pdf",
+    "source_editable": "sources/guide-fes.md",
+    "format": "pdf",
+    "type_doc": "guide_destination",
+    "destination": "fes",
+    "theme": "artisanat, histoire, architecture, gastronomie, accessibilité",
+    "version": 1,
+    "date_maj": "2026-12-30",
+    "actif": true
   }
 ]
