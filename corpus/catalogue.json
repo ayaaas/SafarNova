@@ -1,0 +1,15 @@
+[
+  {
+    "document_id": "guide-lisbonne",
+    "titre": "Guide de Lisbonne",
+    "fichier": "destinations/guide-lisbonne.pdf",
+    "source_editable": "sources/guide-lisbonne.md",
+    "format": "pdf",
+    "type_doc": "guide_destination",
+    "destination": "lisbonne",
+    "theme": "architecture, histoire, gastronomie, quartiers, accessibilité",
+    "version": 1,
+    "date_maj": "2026-12-30",
+    "actif": true
+  }
+]
