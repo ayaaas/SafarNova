@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.db
+rag/chroma_db/
+corpus/imports/
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+.vscode/
+.idea/
