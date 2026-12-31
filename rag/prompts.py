@@ -41,7 +41,7 @@ class JourModele(BaseModel):
 
 class PlanModele(BaseModel):
     """Programme jour par jour, exprimé uniquement avec les numéros des lieux fournis."""
-    jours: list[JourModele]
+    jours: list[JourModele] = Field(description="un élément par jour demandé, du jour 1 au dernier jour")
 
 
 # ── Prompt Templates ───────────────────────────────────────────────────────────────────────────
@@ -104,10 +104,11 @@ Lieux disponibles (tu ne peux choisir que parmi eux, par leur numéro) :
 {lieux}
 
 Consignes :
+- le programme contient exactement {nb_jours} jour(s), numérotés de 1 à {nb_jours} : ne t'arrête pas après le premier jour ;
+- chaque jour contient de 1 à {max_etapes} étapes, avec des lieux différents chaque jour ;
 - choisis les lieux les plus adaptés aux centres d'intérêt et au groupe ;
 - regroupe dans une même journée les lieux d'un même quartier ;
-- n'utilise jamais deux fois le même lieu ;
-- pour chaque étape, donne le numéro du lieu et une activité courte."""),
+- pour chaque étape, donne le numéro du lieu et une activité de 2 à 5 mots (ex. « Visite du monastère »)."""),
 ])
 
 PROMPT_MODIFICATION_ITINERAIRE = ChatPromptTemplate.from_messages([
