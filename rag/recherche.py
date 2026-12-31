@@ -44,14 +44,29 @@ def rechercher(question: str, filtres: dict | None = None, k: int = 5) -> list[P
                                                   resultats["metadatas"][0], resultats["distances"][0]):
         if theme and theme not in meta.get("theme", "").lower():
             continue                                                          # → filtre thématique appliqué après coup
-        passages.append(Passage(
-            id=identifiant,
-            texte=texte,
-            source=Source(document_id=meta["document_id"], titre=meta["titre_document"],
-                          page=meta["page"] if meta["page"] > 0 else None,    # → -1 dans Chroma = pas de page
-                          section=meta["section"]),
-            destination=meta["destination"],
-            theme=meta["theme"],
-            score=round(1 - distance, 4),                                     # → distance cosinus → similarité (1 = identique)
-        ))
+        passages.append(vers_passage(identifiant, texte, meta, round(1 - distance, 4)))  # → distance → similarité
     return passages[:k]
+
+
+def vers_passage(identifiant: str, texte: str, meta: dict, score: float) -> Passage:
+    """Fragment de Chroma → Passage du contrat (shared/schemas.py)."""
+    return Passage(
+        id=identifiant,
+        texte=texte,
+        source=Source(document_id=meta["document_id"], titre=meta["titre_document"],
+                      page=meta["page"] if meta["page"] > 0 else None,        # → -1 dans Chroma = pas de page
+                      section=meta["section"]),
+        destination=meta["destination"],
+        theme=meta["theme"],
+        score=score,
+    )
+
+
+def obtenir_passages(ids: list[str]) -> list[Passage]:
+    """Relit des passages par leur identifiant, dans l'ordre demandé (passages inactifs exclus)."""
+    uniques = list(dict.fromkeys(ids))                                        # → retire les doublons, garde l'ordre
+    if not uniques:
+        return []
+    trouves = obtenir_collection().get(ids=uniques, where={"actif": True}, include=["documents", "metadatas"])
+    par_id = {i: vers_passage(i, t, m, 1.0) for i, t, m in zip(trouves["ids"], trouves["documents"], trouves["metadatas"])}
+    return [par_id[i] for i in uniques if i in par_id]                        # → un passage obsolète disparaît simplement
