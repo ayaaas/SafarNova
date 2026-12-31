@@ -7,7 +7,7 @@ Les tests remplacent `generer_structure` par une fonction factice (aucun appel r
 import time                                                                   # → attente entre deux tentatives
 from shared.llm import get_llm                                                # → modèle commun défini dans .env
 
-ATTENTES = (2, 5, 10)                                                         # → secondes d'attente avant les tentatives 2, 3 et 4
+ATTENTES = (5, 15, 30, 60)                                                    # → secondes d'attente avant les tentatives 2 à 5 (mode gratuit)
 
 
 def est_limite_de_debit(erreur: Exception) -> bool:
