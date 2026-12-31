@@ -75,6 +75,17 @@ def test_jours_en_trop_retires(index, monkeypatch):
     assert len(itineraire.generer_itineraire(LISBONNE).jours) == 2            # → nb_jours demandé : 2
 
 
+def test_jours_oublies_par_le_modele_completes(index, monkeypatch):
+    demande = LISBONNE.model_copy(update={"nb_jours": 3})
+    candidats = {p.id for p in itineraire.candidats(demande)}
+    modele_factice(monkeypatch, plan([1, 2, 3]))                              # → le modèle ne remplit que le jour 1
+    resultat = itineraire.generer_itineraire(demande)
+    ids = [e.passage_id for j in resultat.jours for e in j.etapes]
+    assert len(resultat.jours) == 3 and all(len(j.etapes) <= 3 for j in resultat.jours)
+    assert set(ids) <= candidats and len(ids) == len(set(ids))               # → lieux récupérés, jamais répétés
+    assert any("complétés automatiquement" in a for a in resultat.avertissements)
+
+
 def test_destination_inconnue_sans_appel_au_modele(index, monkeypatch):
     appels = modele_factice(monkeypatch, plan([1]))
     resultat = itineraire.generer_itineraire(DemandeItineraire(destination="paris", nb_jours=2))
