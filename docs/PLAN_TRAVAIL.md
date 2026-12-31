@@ -61,6 +61,8 @@ On a donc deux gros blocs IA chacune : A a le RAG et les itinéraires, B a le MC
 - LangChain + LangGraph, `langchain-mcp-adapters`, FastMCP (SDK `mcp`) en **Streamable HTTP**.
 - ChromaDB persistant dans `rag/chroma_db/`. Les embeddings locaux sont un choix de A (aucun impact sur B).
 - **Un seul fournisseur de LLM**, gratuit et compatible avec le Tool Calling (Groq, Mistral AI ou Gemini), configuré dans `.env`. On choisit le même ensemble au départ.
+  - **Choix retenu : Mistral AI, modèle `ministral-14b-latest`** (testé le 2026-12-31 : sorties structurées et Tool Calling fonctionnent ; `mistral-small-latest` et `mistral-medium-latest` sont refusés en mode gratuit avec une erreur 429). Chacune utilise sa propre clé dans son `.env`, jamais dans le dépôt.
+  - Solution de repli : Groq (`LLM_PROVIDER=groq`, `LLM_MODEL=openai/gpt-oss-20b`), dont l'offre gratuite a un plafond quotidien bas.
 - Angular (même version majeure pour les deux, composants standalone).
 - Ports : backend `8000`, serveur MCP `8001` (`http://127.0.0.1:8001/mcp`), frontend `4200`.
 - **Installation (une fois, depuis la racine, sous Windows) :**
