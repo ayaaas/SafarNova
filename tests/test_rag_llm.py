@@ -29,12 +29,12 @@ def test_reessaie_apres_une_limite_de_debit(monkeypatch):
     assert llm.generer_structure([], object) == "résultat" and modele.appels == 3
 
 
-def test_abandonne_apres_quatre_tentatives(monkeypatch):
-    modele = ModeleFactice([RuntimeError("429")] * 5)
+def test_abandonne_apres_cinq_tentatives(monkeypatch):
+    modele = ModeleFactice([RuntimeError("429")] * 6)
     monkeypatch.setattr(llm, "get_llm", lambda: modele)
     with pytest.raises(RuntimeError):
         llm.generer_structure([], object)
-    assert modele.appels == 4
+    assert modele.appels == 5                                                 # → 1 essai + 4 nouvelles tentatives
 
 
 def test_autre_erreur_une_seule_nouvelle_tentative(monkeypatch):
