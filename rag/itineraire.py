@@ -5,6 +5,7 @@
 2. Ordonnancement : le modèle répartit ces lieux par jour en ne citant que leurs numéros.
 Un validateur reconstruit ensuite chaque étape à partir du vrai passage : lieu, durée, prix indicatif,
 passage_id et source viennent du guide, jamais du modèle. Les numéros inconnus ou répétés sont supprimés.
+Si le modèle oublie des jours, ils sont complétés avec les autres lieux récupérés, regroupés par quartier.
 """
 from rag import llm                                                           # → appel du modèle (remplaçable dans les tests)
 from rag.config import DESTINATIONS                                           # → destinations du catalogue
@@ -41,6 +42,45 @@ def candidats(demande: DemandeItineraire) -> list[Passage]:
     return trouves[:30]
 
 
+def vers_etape(passage: Passage, activite: str, ordre: int) -> Etape:
+    """Étape reconstruite à partir du vrai passage : lieu, durée, prix et source viennent du guide."""
+    champs = champs_du_texte(passage.texte)                                   # → lignes « - Clé : valeur » du guide
+    prix = extraire_prix(champs.get("prix_indicatif", ""))
+    return Etape(
+        ordre=ordre,
+        lieu=passage.source.section.split(" : ", 1)[-1],                      # → « Lieu : Torre de Belém » → « Torre de Belém »
+        activite=activite.strip() or "Visite",
+        duree=champs.get("duree") or "non précisée",
+        cout_estime_mad=prix if prix >= 0 else None,
+        passage_id=passage.id,                                                # → existe forcément : vient de la liste récupérée
+        source=passage.source,
+    )
+
+
+def activite_par_defaut(passage: Passage) -> str:
+    theme = champs_du_texte(passage.texte).get("theme", "")
+    return "Repas" if "restaurant" in theme or "gastronomie" in theme else "Visite"
+
+
+def completer_jours(jours: list[JourItineraire], lieux: list[Passage], nb_jours: int, max_etapes: int,
+                    deja_utilises: set[str], exclure_difficile: bool) -> int:
+    """Ajoute les jours que le modèle a oubliés, avec les lieux récupérés restants regroupés par quartier.
+    Renvoie le nombre de jours ajoutés."""
+    restants = [p for p in lieux if p.id not in deja_utilises
+                and not (exclure_difficile and niveau_pmr(p) == "difficile")]
+    par_quartier: dict[str, list[Passage]] = {}
+    for passage in restants:                                                  # → garde l'ordre de pertinence de la recherche
+        par_quartier.setdefault(champs_du_texte(passage.texte).get("quartier", ""), []).append(passage)
+    file = [p for groupe in par_quartier.values() for p in groupe]            # → lieux voisins à la suite
+    ajoutes = 0
+    while len(jours) < nb_jours and file:
+        lot, file = file[:max_etapes], file[max_etapes:]
+        jours.append(JourItineraire(jour=len(jours) + 1, etapes=[
+            vers_etape(p, activite_par_defaut(p), ordre) for ordre, p in enumerate(lot, start=1)]))
+        ajoutes += 1
+    return ajoutes
+
+
 def construire_itineraire(plan: PlanModele, lieux: list[Passage], destination: str, max_etapes: int,
                           nb_jours: int | None = None, exclure_difficile: bool = False,
                           avertissements: list[str] | None = None) -> Itineraire:
@@ -49,25 +89,15 @@ def construire_itineraire(plan: PlanModele, lieux: list[Passage], destination: s
     for jour in sorted(plan.jours, key=lambda j: j.jour):
         etapes = []
         for choix in jour.etapes:
-            valide = 1 <= choix.numero <= len(lieux) and choix.numero not in deja_utilises
+            valide = 1 <= choix.numero <= len(lieux) and lieux[choix.numero - 1].id not in deja_utilises
             if valide and exclure_difficile and niveau_pmr(lieux[choix.numero - 1]) == "difficile":
                 valide = False                                                # → lieu inaccessible pour ce voyageur
             if not valide or len(etapes) >= max_etapes:
                 retirees += 1                                                 # → numéro inventé, répété ou journée trop chargée
                 continue
-            deja_utilises.add(choix.numero)
             passage = lieux[choix.numero - 1]
-            champs = champs_du_texte(passage.texte)                           # → durée et prix lus dans le guide
-            prix = extraire_prix(champs.get("prix_indicatif", ""))
-            etapes.append(Etape(
-                ordre=len(etapes) + 1,
-                lieu=passage.source.section.split(" : ", 1)[-1],              # → « Lieu : Torre de Belém » → « Torre de Belém »
-                activite=choix.activite.strip() or "Visite",
-                duree=champs.get("duree") or "non précisée",
-                cout_estime_mad=prix if prix >= 0 else None,
-                passage_id=passage.id,                                        # → existe forcément : vient de la liste récupérée
-                source=passage.source,
-            ))
+            deja_utilises.add(passage.id)
+            etapes.append(vers_etape(passage, choix.activite, len(etapes) + 1))
         if etapes:
             jours.append(JourItineraire(jour=len(jours) + 1, etapes=etapes))  # → jours renumérotés 1, 2, 3…
     limite = nb_jours or 14                                                   # → DemandeItineraire limite à 14 jours
@@ -76,6 +106,15 @@ def construire_itineraire(plan: PlanModele, lieux: list[Passage], destination: s
     notes = list(avertissements or [])
     if retirees:
         notes.append(f"{retirees} étape(s) sans source valide ou en trop ont été retirées du programme.")
+    if nb_jours and len(jours) < nb_jours:
+        premier = len(jours) + 1
+        ajoutes = completer_jours(jours, lieux, nb_jours, max_etapes,
+                                  {e.passage_id for j in jours for e in j.etapes}, exclure_difficile)
+        if ajoutes:
+            dernier = premier + ajoutes - 1
+            plage = f"Le jour {premier} a été complété" if ajoutes == 1 else f"Les jours {premier} à {dernier} ont été complétés"
+            notes.append(f"{plage} automatiquement avec les autres lieux du guide trouvés pour cette demande, "
+                         "regroupés par quartier.")
     if nb_jours and len(jours) < nb_jours:
         notes.append(f"Le programme ne couvre que {len(jours)} jour(s) sur {nb_jours} : "
                      "les guides ne contiennent pas assez de lieux adaptés.")
