@@ -43,6 +43,7 @@ def test_itineraire_lisbonne_entierement_source_puis_modifie(index):
                                 composition_groupe="2 adultes")
     resultat = itineraire.generer_itineraire(demande)
     etapes = [e for j in resultat.jours for e in j.etapes]
-    assert resultat.jours and all(e.passage_id.startswith("guide-lisbonne-") and e.source.page for e in etapes)
+    assert len(resultat.jours) == 3                                           # → jours oubliés complétés si besoin
+    assert all(e.passage_id.startswith("guide-lisbonne-") and e.source.page for e in etapes)
     modifie = itineraire.modifier_itineraire(resultat, "Ajoute une journée plus calme")
     assert len(modifie.jours) == len(resultat.jours) + 1
