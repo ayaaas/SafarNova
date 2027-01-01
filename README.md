@@ -113,6 +113,9 @@ Configurations déjà essayées :
 | Mistral AI | `mistralai` | `ministral-14b-latest` | RAG et itinéraires |
 | Groq | `groq` | `openai/gpt-oss-20b` | Agent et serveur MCP |
 
+**Si l'assistant ne répond pas**, lancer `python -m backend.verifier` : il contrôle le fichier `.env`, la base, le serveur
+MCP, le modèle et l'index des guides, et indique quoi corriger (sans afficher les clés).
+
 Le nom du modèle doit correspondre au fournisseur. L'API lit `.env` au démarrage : il faut la relancer après un
 changement.
 
@@ -146,7 +149,11 @@ Les deux doivent rester ouverts. Ils n'ont pas de page d'accueil : un `404` sur 
 
 ## Comptes de démonstration
 
-Mot de passe fictif de tous les comptes : `Demo1234!`
+Mot de passe fictif de tous les comptes : `Demo1234!`. Ils ne sont plus proposés sur l'écran de connexion : il faut saisir
+l'email et le mot de passe.
+
+Un nouveau voyageur crée son compte sur `/inscription` (nom, email, téléphone, genre, date de naissance, mot de passe ;
+18 ans au minimum). Lancer `python -m db.seed_auth` **avant** la première inscription : il réserve les identifiants 1 à 13.
 
 | Id | Compte | Rôle | Usage |
 |---|---|---|---|
@@ -291,12 +298,14 @@ message ──► modèle ──► outils ──► modèle ──► réponse
 | Route | Rôle autorisé |
 |---|---|
 | `POST /api/auth/login` | public |
+| `POST /api/auth/inscription` | public (crée toujours un voyageur) |
 | `GET /api/auth/moi` | tous |
 | `GET` · `POST /api/admin/utilisateurs` · `PATCH /api/admin/utilisateurs/{id}` | admin |
 | `GET` · `POST /api/documents` · `PATCH /api/documents/{document_id}` · `POST /api/documents/reindexer` | admin |
 | `GET /api/admin/journal-agent` | admin |
 | `GET /api/destinations` · `GET /api/offres` | tous |
 | `GET /api/offres/catalogue` · `POST /api/offres` · `PATCH /api/offres/{reference}` | conseiller |
+| `POST /api/voyages` | voyageur |
 | `GET /api/voyages` · `GET /api/voyages/{id}` · `PUT /api/voyages/{id}/itineraire` | voyageur (les siens), conseiller (tous) |
 | `GET` · `PUT /api/preferences` | voyageur |
 | `GET` · `POST /api/reservations` · `PATCH /api/reservations/{ref}` · `POST /api/reservations/{ref}/annuler` | voyageur |
@@ -304,6 +313,12 @@ message ──► modèle ──► outils ──► modèle ──► réponse
 | `GET /api/conversations` · `GET /api/conversations/{id}` | voyageur (les siennes) |
 
 - **Erreurs :** `{"detail": "message lisible", "code": "offre_complete"}`.
+- **Nouveau voyage :** `POST /api/voyages` avec `{destination, date_debut, date_fin, nb_voyageurs, budget_mad?, itineraire?}`.
+  Les réservations déjà faites à ces dates vers cette ville y sont rangées.
+- **Réservation et voyage :** une réservation va dans un voyage de sa ville à ces dates ; s'il n'y en a pas, il est créé.
+  Pour une base plus ancienne : `python -m db.ranger_reservations` (ne supprime rien).
+- **Itinéraire d'un voyage :** `POST /api/voyages/{id}/itineraire` le crée à partir des guides et des préférences.
+- **Programme validé dans le chat :** l'assistant propose `enregistrer_voyage` ; rien n'est créé avant la confirmation.
 - **Plusieurs destinations :** `GET /api/voyages/{id}` renvoie `itineraire` (le premier) et `itineraires` (tous, par
   exemple Fès puis Chefchaouen).
 - **Confirmation par bouton :** `POST /api/chat/confirmer` avec `{"conversation_id", "action_id", "decision"}`, où
@@ -326,6 +341,8 @@ RAG_TESTS_LENTS=1 python -m pytest -q          # PowerShell : $env:RAG_TESTS_LEN
 | Fichiers | Contenu |
 |---|---|
 | `tests/test_rag_*.py` | Découpage, recherche, réponses sourcées, itinéraires, pertinence |
+| `tests/test_voyages.py` | Création d'un voyage, programme enregistré par l'assistant, messages d'erreur du modèle |
+| `tests/test_inscription.py` | Inscription : profil enregistré, email déjà pris, champs invalides, âge, rôle imposé |
 | `tests/test_auth.py`, `tests/test_documents.py` | Connexion, rôles, comptes, import et versions obsolètes |
 | `tests/test_metier_reservations.py` | Budget, disponibilités et réservations |
 | `tests/test_metier_api.py` | Routes de la partie B, rôles et accès aux dossiers |

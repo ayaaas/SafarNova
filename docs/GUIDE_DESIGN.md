@@ -1,38 +1,42 @@
 # Guide de design Safarnova
 
-Ce guide sert à aligner les écrans de la partie B sur le style de l'application. L'assistant, la carte
-d'itinéraire et l'écran des offres ont déjà été refaits dans la branche `partie-a-design` ; il reste les préférences
-et l'espace conseiller (section 4). Il s'agit d'un changement d'apparence : aucune ville et aucune donnée ne
-s'ajoute.
+Ce guide décrit le style de l'application : **simple et aéré**. Il s'agit d'apparence seulement : aucune ville et
+aucune donnée ne s'ajoute.
 
-Les captures sont dans `docs/design/`. Celles dont le nom finit par `-avant` montrent les écrans de B tels qu'ils
-s'affichent après la fusion de la branche de design, sans retouche.
+Les captures de `docs/design/` montrent la première version (terre cuite, plus de
+sections). Elles restent là pour mémoire.
 
 ## 1. Principes
 
-- Palette de quatre couleurs, tirée de la terre cuite des photos (méthode « une couleur, quatre teintes ») :
+- **Une seule action principale par écran**, du blanc autour, et rien qui ne serve pas à comprendre ou à agir.
+- Pas de section qui répète la navigation : un bandeau photo, le contenu, et une galerie en bas si l'écran parle de villes.
+- Palette bleu aqua, choisie avec le logo (elle remplace la terre cuite de la première version) :
 
   | Rôle | Couleur | Où |
   |---|---|---|
-  | Principale | terre cuite `#984F33` | surtitres, icônes, éléments sélectionnés (puces, boutons bascule, onglets), barres de budget |
-  | Accent | bleu atlantique `#1E679E` | **uniquement ce qui se clique** : boutons pleins, liens, bouton de l'assistant, focus des champs |
-  | Clair | argile pâle `#CFA99A` | étiquettes, filets, dessins de fond |
-  | Foncé | brun profond `#3A1E13` | titres et texte |
+  | Principale et accent | aqua `#0A7787` | boutons, liens, surtitres, icônes, éléments sélectionnés, barres de budget, assistant |
+  | Logo | aqua vif `#0E8FA3` | logo et liseré du haut seulement (trop clair pour un petit texte) |
+  | Clair | aqua pâle `#9FD0D7` | étiquettes, filets, dessins de fond |
+  | Foncé | bleu canard `#12343B` | titres et texte |
 
-  Les dessins de fond utilisent aussi un bleu pâle `#8FB3CF`. Les statuts (succès, attente, erreur) gardent
-  leurs couleurs.
+  Les statuts (succès, attente, erreur) gardent leurs couleurs.
 - Fond blanc ; le reste de la couleur vient des photos, qui bougent (carrousels, galeries).
 - Titres en serif (Fraunces, graisse 400) et texte en Inter. Le titre principal d'un écran peut mettre un mot en
   italique avec `<em>`, par exemple `<h1>Mes <em>voyages</em></h1>`.
-- Au-dessus du titre, un surtitre en petites capitales terre cuite (`.surtitre`) situe l'écran.
+- Au-dessus du titre, un surtitre en petites capitales aqua (`.surtitre`) situe l'écran.
+- Logo `<app-logo>` (`shared/logo.ts`) : le « f » se prolonge en une volute où pend une lanterne marocaine, dont la
+  flamme est une étoile (« safar », le voyage ; « nova », l'étoile). Il prend la couleur du texte parent et sa hauteur
+  est celle de `font-size` : aqua `--sn-logo` dans la barre du haut, blanc sur une photo. L'icône de l'onglet
+  (`public/favicon.svg`) reprend la lanterne.
+- Un liseré aqua uni de 10 px borde le haut de l'application (`layout/shell`).
 - Dessins au trait pâles derrière les écrans (`<app-fond-dessins>`), toujours sous le contenu.
 - Angles arrondis : 18 px pour les cartes et les photos, 12 px pour les champs et les encarts.
 - Rien d'inventé : pas de notes, d'avis ni de prix qui ne viennent pas de l'API.
 
 ## 2. Ce qui change sans rien faire
 
-- `src/styles.scss` règle le thème Material : boutons en pilule (pleins en bleu), champs arrondis, onglets, puces
-  et boutons bascule sélectionnés en terre cuite, interrupteurs, tableaux et barres de progression. Les écrans de B
+- `src/styles.scss` règle le thème Material : boutons en pilule (pleins en aqua), champs arrondis, onglets, puces
+  et boutons bascule sélectionnés en aqua, interrupteurs, tableaux et barres de progression. Les écrans de B
   prennent déjà ce style.
 - Les anciens jetons restent valables et suivent la palette :
   `--sn-ocean` et `--sn-terre` valent `--sn-principale`, `--sn-ocean-clair` et `--sn-terre-clair` valent `--sn-doux`,
@@ -47,8 +51,7 @@ s'affichent après la fusion de la branche de design, sans retouche.
 - Un **bouton flottant « Demander à l'assistant »** (`layout/lanceur-assistant`) apparaît pour le voyageur sur tous
   les écrans sauf l'assistant. Il ouvre un petit panneau d'exemples et de saisie ; la question part vers l'écran
   Assistant par l'état de navigation (`router.navigate(['/assistant'], { state: { question } })`), et l'écran
-  l'envoie dans une nouvelle conversation (`ngOnInit` de `assistant.ts`). Le tableau de bord utilise le même
-  mécanisme. Les exemples sont dans `shared/assistant.ts`.
+  l'envoie dans une nouvelle conversation (`ngOnInit` de `assistant.ts`). Les exemples sont dans `shared/assistant.ts`.
 
 ## 3. Boîte à outils
 
@@ -56,11 +59,12 @@ s'affichent après la fusion de la branche de design, sans retouche.
 
 | Jeton | Rôle |
 |---|---|
-| `--sn-principale` (+ `-fonce` au survol) | terre cuite |
-| `--sn-accent` (+ `-fonce` au survol) | bleu atlantique, seulement pour ce qui se clique |
-| `--sn-clair`, `--sn-bleu-clair` | argile pâle et bleu pâle (dessins, étiquettes) |
-| `--sn-fonce` = `--sn-encre` | brun profond, texte |
-| `--sn-gris` | texte secondaire (gris chaud) |
+| `--sn-principale` (+ `-fonce` au survol) | aqua |
+| `--sn-logo` | aqua vif, logo et liseré |
+| `--sn-accent` (+ `-fonce` au survol) | même aqua, pour ce qui se clique |
+| `--sn-clair`, `--sn-bleu-clair` | aqua pâle et bleu pâle (étiquettes) |
+| `--sn-fonce` = `--sn-encre` | bleu canard, texte |
+| `--sn-gris` | texte secondaire (gris bleuté) |
 | `--sn-bord`, `--sn-doux`, `--sn-teinte` | bordures, surfaces discrètes, fond des étiquettes |
 | `--sn-fond` | blanc |
 | `--sn-rayon` / `--sn-rayon-petit` | 18 px / 12 px |
@@ -71,10 +75,10 @@ s'affichent après la fusion de la branche de design, sans retouche.
 
 | Classe | Usage |
 |---|---|
-| `.page` | conteneur d'un écran (1240 px max, marges) |
+| `.page` | conteneur d'un écran (1120 px max, marges) |
 | `.entete-page`, `.surtitre`, `.sous-titre` | en-tête d'écran |
 | `.carte` | encart blanc bordé |
-| `.chiffres-cles` + `.chiffre` | ligne de chiffres séparés par des filets (voir `tableau-de-bord.html`) |
+| `.chiffres-cles` + `.chiffre` | ligne de chiffres séparés par des filets (documents, journal) |
 | `.pastille` + `succes` / `alerte` / `erreur` / `neutre` / `info` | statuts |
 | `.puce-photo` | puce posée sur une photo |
 | `.lien` | lien souligné |
@@ -87,9 +91,9 @@ s'affichent après la fusion de la branche de design, sans retouche.
   légende et points en haut à droite, pause au survol. Autres entrées : `photo` (une seule), `titre`, `accent`
   (mot en italique après le titre : `titre="Mes" accent="voyages"`), `surtitre`, `sousTitre`, `compact` (bandeau
   moins haut, pour l'en-tête d'un écran). Le contenu projeté devient des puces sous le titre ; un élément avec
-  l'attribut `coin` se place en bas à droite. Exemple : en-tête de `tableau-de-bord.html`.
+  l'attribut `coin` se place en bas à droite. Exemple : en-tête de `dossier-voyage.html`.
 - `<app-galerie-photos>` (`galerie-photos.ts`) : bande de photos légendées qui avance seule toutes les 5 s, avec des
-  flèches. Entrées `titre`, `photos`, `intervalle`. Exemple : bas de `dossier-voyage.html`.
+  flèches. Entrées `titre`, `photos`, `intervalle`.
 - `<app-carte-photo>` (`carte-photo.ts`) : photo en haut, texte dessous. Entrées `photo`, `titre`, `surtitre`,
   `lien`, `format` (par défaut `4 / 3`). Sans `lien`, la carte peut contenir des boutons. `[surPhoto]` place une puce
   sur l'image.
@@ -106,7 +110,7 @@ s'affichent après la fusion de la branche de design, sans retouche.
 ### Survol
 
 Au survol, **c'est la couleur du texte qui change, sans fond qui apparaît derrière** : liens et boutons texte
-passent au bleu foncé, liens de navigation et éléments de liste à la terre cuite. `styles.scss` règle déjà les
+passent à l'aqua foncé, liens de navigation et éléments de liste à l'aqua. `styles.scss` règle déjà les
 composants Material (`--mat-sys-hover-state-layer-opacity: 0`, onde du clic désactivée dans `app.config.ts`). Dans
 tes `.scss`, écris donc `:hover { color: … }` et jamais `:hover { background: … }`. Seuls les boutons pleins et les
 cartes (bordure bleue) gardent un changement de fond ou de bordure.
@@ -136,40 +140,14 @@ Le lieu de chaque photo a été vérifié sur sa page Unsplash (`docs/images/cre
 
 ## 4. Écran par écran
 
-### Assistant, carte d'itinéraire et offres : déjà faits
-
-Ces écrans ont été refaits dans la branche `partie-a-design` (captures `10-assistant`, `11-reserver`). Leur
-logique n'a pas changé, à deux détails près : l'assistant envoie une question reçue par l'état de navigation (voir
-section 2) et ne fait plus défiler le fil quand il est vide. Si tu modifies ces écrans, garde ce style :
-
-- **Assistant** : trois colonnes (conversations, fil, colonne de droite avec la destination du dernier itinéraire
-  en carrousel et des raccourcis), accueil avec bandeau des six villes, exemples en cartes et ce que fait
-  l'assistant ; bulles arrondies avec un avatar, carte de confirmation bordée de terre cuite, saisie en pilule.
-  La liste des conversations se replie avec la flèche (choix gardé dans le navigateur) ; la photo de la colonne de
-  droite prend la hauteur qui reste, pour que cette colonne ne défile pas.
-- **Carte d'itinéraire** : photo de la ville en tête, vignette par jour choisie par `photoJour`, étapes numérotées.
-- **Offres** : bandeau en carrousel de la destination choisie, avec une présentation de la ville et ce que
-  propose l'agence (`shared/villes.ts`) ; « comment ça marche » en trois étapes pour le voyageur ; résultats sans
-  photo (règle 3) avec icône ronde et prix en serif. L'adresse `/offres?destination=fes` ouvre l'écran sur une ville
-  (liens du tableau de bord).
-
-### Préférences (`features/preferences/preferences.html`)
-
-- Dessins de fond : `<app-fond-dessins variante="preferences" />` en haut du gabarit et le `:host` ci-dessus.
-- En-tête : un bandeau compact `<app-photo-hero [compact]="true" [photos]="photosCarrousel(VILLES, 12, 2)"
-  surtitre="Mon profil" titre="Mes" accent="préférences">`.
-- Le reste prend déjà le style (puces terre cuite une fois choisies, boutons bascule, interrupteur).
-- L'écran s'ouvre maintenant depuis le menu du profil et depuis la section « Vos préférences » du tableau de bord.
-
-### Espace conseiller (`features/conseiller/conseiller.html`, `conseiller.scss`)
-
-- Dessins de fond : `<app-fond-dessins variante="conseiller" />` en haut du gabarit et le même `:host`.
-- En-tête : un bandeau compact `<app-photo-hero [compact]="true" [photos]="photosCarrousel(VILLES, 12, 4)"
-  surtitre="Conseiller" titre="Espace" accent="conseiller">`.
-- Dossiers à suivre : à gauche de chaque ligne, une vignette de 56 × 56 px (rayon 12 px) avec
-  `photoVille(d.voyage.destination, d.voyage.id)` ; titre du voyage en serif 1,15 rem.
-- Survol d'un dossier : le titre passe à `var(--sn-principale)` ; supprimer `.dossiers a:hover { background: … }`.
-- Offres et capacités : le tableau prend déjà le style ; ne rien ajouter.
+- **Connexion et Inscription** : à gauche, les photos en fondu (`<app-visuel-connexion>`) ; à droite, le formulaire.
+- **Mes voyages / Dossiers** : bandeau avec le prochain départ, une carte par voyage (photo, dates, budget, réservations), galerie. Pour le
+  voyageur, « À venir » défile (`<app-bande-defilante>`) dès que les cartes ne tiennent plus à l'écran.
+- **Voyage** : bandeau, itinéraire jour par jour séparé par des filets, budget à droite, réservations, galerie.
+- **Assistant** : la liste des conversations et le fil. À l'accueil, un bandeau et quatre exemples.
+- **Réserver / Catalogue** : bandeau de la ville choisie, formulaire, résultats en liste. Pas de photo de ville sur une offre.
+  L'adresse `/offres?destination=fes` ouvre l'écran sur une ville.
+- **Préférences, espace conseiller, administration** : un titre et le contenu, sans bandeau photo.
 
 ## 5. Règles de travail
 
@@ -178,11 +156,11 @@ section 2) et ne fait plus défiler le fil quand il est vide. Si tu modifies ces
 - Dans les `.scss` de B, remplacer les anciens jetons par les nouveaux (`--sn-ocean` → `--sn-encre`,
   `--sn-ocean-clair` et `--sn-terre-clair` → `--sn-doux`, `--sn-sable` → `--sn-fond`),
   et `Fraunces, Georgia, serif` par `var(--sn-serif)`.
-- Pas de couleur écrite en dur : les jetons seulement. Le bleu (`--sn-accent`) uniquement sur ce qui se clique.
+- Pas de couleur écrite en dur : les jetons seulement.
 - Commentaires en français, comme le reste du projet. Un commit par écran.
 - Vérifier chaque écran avec `npm start` à 1440 px et à 390 px de large, avec les comptes Anas et Conseiller.
 
-## 6. Captures de référence
+## 6. Captures de la première version
 
 | Fichier | Écran |
 |---|---|
