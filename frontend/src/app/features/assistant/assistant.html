@@ -1,0 +1,91 @@
+<div class="assistant">
+  <aside class="liste" [class.ouverte]="listeOuverte()" aria-label="Conversations">
+    <button mat-flat-button type="button" (click)="aller(null)"><mat-icon>add</mat-icon> Nouvelle conversation</button>
+    <nav>
+      @for (c of conversations(); track c.id) {
+        <button type="button" class="conversation" [class.active]="c.id === courante()" [attr.aria-current]="c.id === courante() ? 'true' : null" (click)="aller(c.id)">
+          <span>{{ c.titre }}</span>
+          <small>{{ c.cree_le | date: 'd MMM, HH:mm' }}</small>
+        </button>
+      } @empty {
+        <p class="muet">Vos conversations apparaîtront ici.</p>
+      }
+    </nav>
+  </aside>
+
+  <section class="discussion">
+    <header>
+      <button mat-icon-button type="button" class="bouton-liste" (click)="listeOuverte.set(!listeOuverte())" [attr.aria-expanded]="listeOuverte()" aria-label="Afficher les conversations">
+        <mat-icon>history</mat-icon>
+      </button>
+      <div>
+        <h1>Assistant</h1>
+        <p class="sous-titre">Rien n'est réservé, modifié ou annulé sans votre confirmation.</p>
+      </div>
+    </header>
+
+    <div class="fil" #fil aria-live="polite">
+      @if (chargement()) {
+        <mat-progress-bar mode="indeterminate" />
+      } @else if (!messages().length && !erreur()) {
+        <div class="accueil">
+          <h2>Où souhaitez-vous partir ?</h2>
+          <p class="muet">Décrivez votre voyage ou commencez par un exemple.</p>
+          <div class="exemples">
+            @for (exemple of exemples; track exemple) {
+              <button mat-stroked-button type="button" (click)="envoyer(exemple)">{{ exemple }}</button>
+            }
+          </div>
+        </div>
+      }
+
+      @for (m of messages(); track $index) {
+        <article class="message" [class.moi]="m.role === 'utilisateur'">
+          <p class="bulle">{{ m.contenu }}</p>
+          @if (m.itineraire; as it) { <app-carte-itineraire [itineraire]="it" /> }
+          @if (m.sources.length && !m.itineraire) {
+            <div class="sources">
+              @for (s of m.sources; track $index) { <app-source [source]="s" /> }
+            </div>
+          }
+          @if (m.outils_appeles.length) {
+            <details class="outils">
+              <summary>{{ m.outils_appeles.length === 1 ? '1 outil utilisé' : m.outils_appeles.length + ' outils utilisés' }}</summary>
+              <ul>
+                @for (o of m.outils_appeles; track $index) {
+                  <li>
+                    <strong>{{ libelleOutil(o.outil) }}</strong>
+                    <span class="pastille" [class]="statut(o.statut).classe">{{ statut(o.statut).libelle }}</span>
+                    <span class="muet">{{ o.resume }}</span>
+                  </li>
+                }
+              </ul>
+            </details>
+          }
+        </article>
+      }
+
+      @if (attente()) {
+        <p class="attente" role="status"><mat-icon>more_horiz</mat-icon> L'assistant prépare sa réponse…</p>
+      }
+
+      @if (action(); as a) {
+        <section class="confirmation" aria-label="Action à confirmer">
+          <p><strong>{{ a.resume }}</strong></p>
+          <div class="boutons">
+            <button mat-flat-button type="button" (click)="decider('confirmer')">Confirmer</button>
+            <button mat-stroked-button type="button" (click)="decider('refuser')">Refuser</button>
+          </div>
+        </section>
+      }
+    </div>
+
+    @if (erreur()) { <p class="erreur-page" role="alert"><mat-icon>error</mat-icon> {{ erreur() }}</p> }
+
+    <form class="saisie" (ngSubmit)="envoyer()">
+      <textarea name="message" rows="2" maxlength="2000" aria-label="Votre message" placeholder="Écrivez votre message"
+                [ngModel]="saisie()" (ngModelChange)="saisie.set($event)" (keydown.enter)="touche($event)"></textarea>
+      <button mat-flat-button type="submit" [disabled]="!peutEnvoyer()"><mat-icon>send</mat-icon> Envoyer</button>
+    </form>
+  </section>
+</div>

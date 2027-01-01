@@ -1,0 +1,46 @@
+<section class="itineraire" aria-label="Itinéraire proposé">
+  <h2><mat-icon>route</mat-icon> {{ destinations[itineraire().destination] ?? itineraire().destination }}, {{ itineraire().jours.length }} jour(s)</h2>
+  @for (avertissement of itineraire().avertissements; track $index) {
+    <p class="avertissement"><mat-icon>info</mat-icon> {{ avertissement }}</p>
+  }
+  <ol class="jours">
+    @for (jour of itineraire().jours; track jour.jour) {
+      <li>
+        <h3>Jour {{ jour.jour }}</h3>
+        <ul class="etapes">
+          @for (etape of jour.etapes; track $index) {
+            <li>
+              <strong>{{ etape.lieu }}</strong>
+              <span class="muet">
+                {{ etape.activite }}, {{ etape.duree }}@if (etape.cout_estime_mad !== null && etape.cout_estime_mad !== undefined) {, {{ etape.cout_estime_mad === 0 ? 'gratuit' : 'environ ' + (etape.cout_estime_mad | mad) }}}
+              </span>
+              <app-source [source]="etape.source" [passageId]="etape.passage_id" />
+            </li>
+          }
+        </ul>
+      </li>
+    }
+  </ol>
+
+  @if (voyages().length) {
+    <div class="enregistrer">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Ajouter à un voyage</mat-label>
+        <mat-select [value]="voyageId()" (selectionChange)="choisir($event.value)">
+          @for (v of voyages(); track v.id) {
+            <mat-option [value]="v.id">{{ v.titre }} ({{ v.date_debut | date: 'd MMM' }})</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      @if (enregistreDans(); as id) {
+        <span class="pastille succes"><mat-icon>check</mat-icon> Enregistré</span>
+        <a mat-button [routerLink]="['/voyages', id]">Voir le voyage</a>
+      } @else {
+        <button mat-stroked-button type="button" [disabled]="voyageId() === null || envoi()" (click)="enregistrer()">
+          {{ remplace() ? "Remplacer l'itinéraire actuel" : "Enregistrer l'itinéraire" }}
+        </button>
+      }
+    </div>
+    @if (erreur()) { <p class="erreur-page">{{ erreur() }}</p> }
+  }
+</section>
