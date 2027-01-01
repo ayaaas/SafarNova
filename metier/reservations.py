@@ -1,6 +1,8 @@
 """Créer, modifier et annuler une réservation.
 
 utilisateur_id vient toujours de la session du backend, jamais du modèle.
+Avec simuler=True, toutes les règles sont vérifiées et le résultat est calculé, mais rien n'est enregistré :
+l'agent s'en sert pour présenter une action avant de demander la confirmation.
 """
 from datetime import date, datetime
 from typing import Optional
@@ -67,8 +69,17 @@ def _resultat(reservation: Reservation) -> dict:
             "montant_mad": reservation.montant_mad, "frais_annulation_mad": reservation.frais_annulation_mad}
 
 
+def _terminer(db: Session, reservation: Reservation, simuler: bool) -> dict:
+    resultat = _resultat(reservation)
+    if simuler:
+        db.rollback()
+    else:
+        db.commit()
+    return resultat
+
+
 def creer_reservation(db: Session, utilisateur_id: int, reference_offre: str, date_debut: date, date_fin: date,
-                      nb_voyageurs: int, aujourd_hui: Optional[date] = None) -> dict:
+                      nb_voyageurs: int, aujourd_hui: Optional[date] = None, simuler: bool = False) -> dict:
     voyageur = _voyageur(db, utilisateur_id)
     offre = db.get(Offre, reference_offre.strip().upper())
     if offre is None or not offre.actif:
@@ -84,13 +95,12 @@ def creer_reservation(db: Session, utilisateur_id: int, reference_offre: str, da
         offre_reference=offre.reference, date_debut=date_debut, date_fin=date_fin,
         nb_voyageurs=nb_voyageurs, montant_mad=montant, frais_annulation_mad=0, statut="confirmee")
     db.add(reservation)
-    db.commit()
-    return _resultat(reservation)
+    return _terminer(db, reservation, simuler)
 
 
 def modifier_reservation(db: Session, utilisateur_id: int, reference: str, date_debut: Optional[date] = None,
                          date_fin: Optional[date] = None, nb_voyageurs: Optional[int] = None,
-                         aujourd_hui: Optional[date] = None) -> dict:
+                         aujourd_hui: Optional[date] = None, simuler: bool = False) -> dict:
     """Les champs absents gardent leur valeur. Le montant est recalculé au tarif actuel."""
     aujourd_hui = aujourd_hui or date.today()
     reservation = _reservation(db, utilisateur_id, reference)
@@ -112,12 +122,11 @@ def modifier_reservation(db: Session, utilisateur_id: int, reference: str, date_
     reservation.date_debut, reservation.date_fin, reservation.nb_voyageurs = debut, fin, nb
     reservation.montant_mad = montant
     reservation.voyage_id = voyage.id if voyage else None
-    db.commit()
-    return _resultat(reservation)
+    return _terminer(db, reservation, simuler)
 
 
 def annuler_reservation(db: Session, utilisateur_id: int, reference: str,
-                        aujourd_hui: Optional[date] = None) -> dict:
+                        aujourd_hui: Optional[date] = None, simuler: bool = False) -> dict:
     reservation = _reservation(db, utilisateur_id, reference)
     if reservation.statut == "annulee":
         raise ErreurMetier("RESERVATION_DEJA_ANNULEE", f"{reservation.reference} est déjà annulée.")
@@ -125,5 +134,14 @@ def annuler_reservation(db: Session, utilisateur_id: int, reference: str,
     reservation.statut = "annulee"
     reservation.frais_annulation_mad = frais["frais_annulation_mad"]
     reservation.annulee_le = datetime.now()
-    db.commit()
-    return _resultat(reservation)
+    return _terminer(db, reservation, simuler)
+
+
+def estimer_annulation(db: Session, utilisateur_id: int, reference: str, aujourd_hui: Optional[date] = None) -> dict:
+    """Frais d'une annulation aujourd'hui, sans annuler."""
+    reservation = _reservation(db, utilisateur_id, reference)
+    if reservation.statut == "annulee":
+        raise ErreurMetier("RESERVATION_DEJA_ANNULEE", f"{reservation.reference} est déjà annulée.")
+    return {"reference": reservation.reference, "titre": reservation.offre.titre,
+            "montant_mad": reservation.montant_mad,
+            **calculer_frais_annulation(reservation.montant_mad, reservation.date_debut, aujourd_hui)}
