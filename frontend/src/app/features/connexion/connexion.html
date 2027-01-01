@@ -1,21 +1,28 @@
 <div class="ecran">
-  <section class="visuel">
-    <div class="marque"><span class="logo"><mat-icon>explore</mat-icon></span> Safarnova</div>
-    <div class="accroche">
-      <h1>Des voyages préparés à partir de vraies sources.</h1>
-      <p>Itinéraires tirés des guides de l'agence, offres disponibles à vos dates et budget calculé au dirham près.</p>
+  <section class="visuel" aria-label="Destinations de l'agence">
+    @for (p of photos; track p.photo.nom; let i = $index) {
+      <img [src]="p.url" [alt]="p.photo.alt" [class.visible]="i === indexPhoto()" [attr.aria-hidden]="i !== indexPhoto()" />
+    }
+    <div class="voile">
+      <div class="haut"><span class="marque">Safarnova</span><span class="legende">{{ photos[indexPhoto()].legende }}</span></div>
+      <div class="accroche">
+        <h1>Des voyages préparés à partir de <em>vraies sources.</em></h1>
+        <p>Itinéraires tirés des guides de l'agence, offres disponibles à vos dates, budget calculé au dirham près.</p>
+        <div class="villes">
+          @for (v of villes; track v.id) {
+            <button type="button" [class.active]="photos[indexPhoto()].photo.ville === v.id" (click)="voirVille(v.id)" [attr.aria-label]="'Voir ' + v.nom">{{ v.nom }}</button>
+          }
+        </div>
+      </div>
     </div>
-    <ul class="destinations">
-      @for (ville of ['Lisbonne', 'Marrakech', 'Fès', 'Chefchaouen', 'Agadir', 'Tanger']; track ville) {
-        <li>{{ ville }}</li>
-      }
-    </ul>
   </section>
 
   <section class="formulaire">
+    <app-fond-dessins variante="connexion" />
     <form class="carte-connexion" (ngSubmit)="connecter()">
-      <h2>Connexion</h2>
-      <p class="muet">Accédez à vos voyages ou à l'administration.</p>
+      <span class="surtitre">Connexion</span>
+      <h2>Bon retour parmi nous.</h2>
+      <p class="muet intro">Accédez à vos voyages, à l'espace conseiller ou à l'administration.</p>
 
       @if (expiree()) {
         <div class="info"><mat-icon>schedule</mat-icon> Votre session a expiré, reconnectez-vous.</div>
@@ -24,14 +31,12 @@
       <mat-form-field appearance="outline">
         <mat-label>Email</mat-label>
         <input matInput type="email" name="email" [(ngModel)]="email" autocomplete="username" required />
-        <mat-icon matPrefix>mail</mat-icon>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>Mot de passe</mat-label>
         <input matInput [type]="afficherMotDePasse() ? 'text' : 'password'" name="motDePasse" [(ngModel)]="motDePasse"
                autocomplete="current-password" required />
-        <mat-icon matPrefix>lock</mat-icon>
         <button mat-icon-button matSuffix type="button" (click)="afficherMotDePasse.set(!afficherMotDePasse())"
                 [attr.aria-label]="afficherMotDePasse() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
           <mat-icon>{{ afficherMotDePasse() ? 'visibility_off' : 'visibility' }}</mat-icon>
@@ -48,10 +53,10 @@
 
       @if (comptesDemo.length) {
         <div class="demo">
-          <p class="muet">Comptes de démonstration</p>
+          <p class="muet">Comptes de démonstration — un clic remplit le formulaire</p>
           <div class="comptes">
             @for (compte of comptesDemo; track compte.email) {
-              <button type="button" class="compte" (click)="remplir(compte.email)">
+              <button type="button" class="compte" [class.choisi]="email === compte.email" (click)="remplir(compte.email)">
                 <strong>{{ compte.libelle }}</strong><small>{{ compte.detail }}</small>
               </button>
             }
