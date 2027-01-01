@@ -63,7 +63,7 @@ uvicorn backend.main:app --reload --port 8000     # API, Swagger sur http://loca
 | Partie A | en cours, voir les branches `partie-a-…` |
 | Partie B, étape 1 : base de données, règles métier, jeu de démonstration | fait |
 | Partie B, étape 2 : serveur MCP et API voyages, offres, réservations | fait |
-| Partie B, étape 3 : agent LangGraph, confirmation, chat et journal | à venir |
+| Partie B, étape 3 : agent LangGraph, confirmation, chat et journal | fait |
 | Partie B, étape 4 : écrans Angular de B | à venir |
 
 ## Partie B — base de données et règles métier
@@ -163,3 +163,56 @@ uvicorn backend.main:app --reload --port 8000     # API : http://localhost:8000/
 | `tests/test_metier_reservations.py` | Règles de budget, de disponibilité et de réservation |
 | `tests/test_metier_api.py` | Routes de l'API, rôles et accès aux dossiers |
 | `tests/test_mcp_serveur.py` | Les 3 outils, avec un vrai client MCP en HTTP |
+| `tests/test_agent_chat.py` | Agent, mémoire, confirmation, accès, pannes et injection (modèle simulé, sans clé) |
+
+## Partie B — agent conversationnel
+
+### Configurer et lancer
+
+Dans `.env` (jamais envoyé sur GitHub), choisir un fournisseur compatible avec le Tool Calling et sa clé :
+
+```dotenv
+LLM_PROVIDER=groq
+LLM_MODEL=openai/gpt-oss-20b
+GROQ_API_KEY=...
+USE_RAG_STUB=true
+```
+
+Lancer le serveur MCP puis l'API (voir plus haut), et envoyer un message avec `POST /api/chat`.
+Avec `USE_RAG_STUB=true`, les réponses tirées des guides sont fictives ; `false` utilise le RAG de la partie A.
+
+### Fonctionnement
+
+```
+message ──► modèle ──► outils ──► modèle ──► réponse
+                         └── réservation : action en attente ──► « oui » du voyageur ──► serveur MCP
+```
+
+| Fichier de `backend/agent/` | Rôle |
+|---|---|
+| `agent.py` | Graphe LangGraph, consignes du modèle, mémoire de la conversation |
+| `outils.py` | 7 outils locaux : guides, destinations, conditions, itinéraires, budget, frais d'annulation |
+| `client_mcp.py` | Découverte et appel des 3 outils du serveur MCP |
+| `confirmation.py` | Actions en attente, décision du voyageur, exécution |
+| `journal.py` | Trace et résumé de chaque appel d'outil |
+| `rag_stub.py` | Bouchon du RAG, mêmes fonctions que `rag/api.py` |
+
+- **Confirmation :** le modèle ne peut que proposer une écriture. Les règles et le montant sont vérifiés avant
+  d'afficher la proposition, et seul un « oui » (bouton ou message) l'exécute, une seule fois.
+- **Autre réponse que oui ou non :** la proposition est abandonnée, pour qu'un « oui » ultérieur ne la valide pas.
+- **Plusieurs réservations :** elles sont confirmées une par une.
+- **Mémoire :** les 10 derniers messages, les derniers appels d'outils et le dernier itinéraire, relus dans la base.
+  Elle survit à un redémarrage.
+- **Pannes :** sans serveur MCP, l'agent répond encore sur les guides et signale que les réservations sont
+  indisponibles. Après une limite gratuite (erreur 429), il réessaie deux fois.
+
+### Routes
+
+| Route | Rôle autorisé |
+|---|---|
+| `POST /api/chat` : `{"message", "conversation_id"}` (`conversation_id` absent = nouvelle conversation) | voyageur |
+| `POST /api/chat/confirmer` : `{"conversation_id", "action_id", "decision"}` (`confirmer` ou `refuser`) | voyageur |
+| `GET /api/conversations` · `GET /api/conversations/{id}` | voyageur (les siennes) |
+| `GET /api/admin/journal-agent` | admin |
+
+Statuts du journal : `succes`, `erreur`, `en_attente` (écriture proposée) et `refuse` (refusée par le voyageur).
