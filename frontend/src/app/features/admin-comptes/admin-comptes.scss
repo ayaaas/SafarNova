@@ -1,0 +1,15 @@
+.creation { margin-bottom: 24px; }
+.champs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 12px; }
+.pied { display: flex; justify-content: flex-end; }
+.filtres { margin-bottom: 16px; justify-content: space-between; }
+.recherche { min-width: 260px; }
+.compte { display: flex; gap: 10px; align-items: center; padding: 6px 0; }
+.compte.inactif { opacity: .5; }
+.avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-weight: 600;
+  background: var(--sn-ocean-clair); color: var(--sn-ocean); flex: none; }
+.avatar.conseiller { background: var(--sn-alerte-clair); color: var(--sn-alerte); }
+.avatar.admin { background: var(--sn-terre-clair); color: var(--sn-terre); }
+.select-role { width: 160px; }
+.mdp { display: flex; align-items: center; gap: 4px; }
+.mdp mat-form-field { width: 200px; }
+@media (max-width: 860px) { .champs { grid-template-columns: 1fr 1fr; } }
