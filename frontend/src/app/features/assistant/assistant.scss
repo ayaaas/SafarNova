@@ -1,7 +1,7 @@
 :host { display: block; height: 100%; }
-// Trois colonnes : conversations (repliables), fil de discussion, destination et raccourcis (grand écran seulement)
-.assistant { --largeur-liste: 272px; --largeur-cote: clamp(320px, 25vw, 400px);
-  display: grid; grid-template-columns: var(--largeur-liste) minmax(0, 1fr) var(--largeur-cote); height: 100%; transition: grid-template-columns .25s ease; }
+// Deux colonnes : conversations (repliables) et fil de discussion
+.assistant { --largeur-liste: 272px;
+  display: grid; grid-template-columns: var(--largeur-liste) minmax(0, 1fr); height: 100%; transition: grid-template-columns .25s ease; }
 .assistant.reduite { --largeur-liste: 64px; }
 
 // Liste des conversations
@@ -28,37 +28,31 @@
 .liste nav .muet { padding: 0 10px; }
 .conversation { display: grid; gap: 2px; width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .conversation:hover span { color: var(--sn-principale); }
-.conversation.active { background: var(--sn-doux); box-shadow: inset 3px 0 0 var(--sn-principale); }
+.conversation.active { background: var(--sn-doux); }
 .conversation span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 .conversation small { color: var(--sn-gris); }
 .conversation:focus-visible, .outils summary:focus-visible { outline: 2px solid var(--sn-accent); outline-offset: 2px; }
 
 // Fil de discussion
-.discussion { display: flex; flex-direction: column; min-height: 0; width: 100%; max-width: 860px; margin: 0 auto; padding: 20px 28px; box-sizing: border-box; }
+.discussion { display: flex; flex-direction: column; min-height: 0; width: 100%; max-width: 760px; margin: 0 auto; padding: 20px 28px; box-sizing: border-box; }
 header { display: flex; align-items: flex-end; gap: 8px 16px; flex-wrap: wrap; padding-bottom: 16px; }
 .titres { flex: 1; }
 .titres .surtitre { margin-bottom: 4px; }
 header h1 { font-size: 2rem; margin: 0; }
 .garantie { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: .82rem; color: var(--sn-gris); }
-.garantie .mat-icon { font-size: 16px; width: 16px; height: 16px; color: var(--sn-principale); }
 .bouton-liste { display: none; }
 
 .fil { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 8px 2px 16px; }
 
-// Accueil : destinations en photos, exemples, ce que fait l'assistant
-.accueil { display: flex; flex-direction: column; gap: 18px; }
-.exemples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.exemple { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--sn-bord); border-radius: 16px; background: #fff;
-  font: inherit; color: var(--sn-encre); text-align: left; cursor: pointer; transition: border-color .15s, transform .15s; }
-.exemple:hover { border-color: var(--sn-accent); transform: translateY(-1px); }
-.exemple .icone { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--sn-teinte); color: var(--sn-principale); }
-.exemple .icone .mat-icon { font-size: 18px; width: 18px; height: 18px; }
+// Accueil : photos des six villes, une question et quelques exemples
+.accueil app-photo-hero { margin-bottom: 16px; }
+.exemple:first-child { border-top: 0; }
+.exemple { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 0; border: 0; border-top: 1px solid var(--sn-bord); background: none;
+  font: inherit; color: var(--sn-encre); text-align: left; cursor: pointer; transition: color .15s; }
+.exemple:hover { color: var(--sn-principale); }
+.exemple:focus-visible { outline: 2px solid var(--sn-principale); outline-offset: 2px; }
 .exemple .texte { flex: 1; }
-.exemple .fleche { color: var(--sn-accent); font-size: 18px; width: 18px; height: 18px; }
-.capacites { list-style: none; margin: 4px 0 0; padding: 18px 0 0; border-top: 1px solid var(--sn-bord); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.capacites li { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--sn-gris); }
-.capacites .mat-icon { color: var(--sn-principale); margin-bottom: 4px; }
-.capacites strong { color: var(--sn-encre); font-weight: 600; }
+.exemple .fleche { color: var(--sn-principale); font-size: 18px; width: 18px; height: 18px; }
 
 // Messages
 .message { display: flex; gap: 10px; max-width: 92%; align-items: flex-start; }
@@ -66,11 +60,9 @@ header h1 { font-size: 2rem; margin: 0; }
 .contenu { display: grid; gap: 10px; justify-items: start; min-width: 0; }
 .moi .contenu { justify-items: end; }
 .contenu app-carte-itineraire { width: 100%; }
-.avatar { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--sn-principale); color: #fff; }
-.avatar .mat-icon { font-size: 16px; width: 16px; height: 16px; }
 .bulle { margin: 0; padding: 12px 16px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; background: var(--sn-doux);
-  border-radius: 18px 18px 18px 6px; }
-.moi .bulle { background: var(--sn-principale); color: #fff; border-radius: 18px 18px 6px 18px; }
+  border-radius: 16px; }
+.moi .bulle { background: var(--sn-principale); color: #fff; }
 .sources { display: flex; flex-wrap: wrap; gap: 6px; }
 
 .outils { font-size: .85rem; }
@@ -89,7 +81,7 @@ header h1 { font-size: 2rem; margin: 0; }
 @keyframes pulse { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 
 // Carte de confirmation
-.confirmation { border: 1px solid var(--sn-principale); border-radius: var(--sn-rayon); background: #fff; padding: 20px 22px; margin-left: 40px; }
+.confirmation { border: 1px solid var(--sn-principale); border-radius: var(--sn-rayon); background: #fff; padding: 20px 22px; }
 .confirmation .surtitre { display: flex; align-items: center; gap: 6px; }
 .confirmation .surtitre .mat-icon { font-size: 16px; width: 16px; height: 16px; }
 .confirmation p { margin: 0 0 16px; font-family: var(--sn-serif); font-size: 1.2rem; line-height: 1.4; }
@@ -97,26 +89,10 @@ header h1 { font-size: 2rem; margin: 0; }
 .erreur-page { margin: 0 0 12px; }
 
 // Saisie
-.saisie { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--sn-bord); border-radius: 28px; padding: 8px 8px 8px 20px;
-  box-shadow: 0 6px 20px rgba(58, 30, 19, .06); }
+.saisie { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--sn-bord); border-radius: 28px; padding: 8px 8px 8px 20px; }
 .saisie:focus-within { border-color: var(--sn-accent); }
 .saisie textarea { flex: 1; min-width: 0; border: 0; outline: 0; resize: none; font: inherit; line-height: 1.45; color: inherit; background: none; max-height: 140px; field-sizing: content; }
 
-// Colonne de droite : la photo prend la hauteur qui reste, les raccourcis dessous (pas de barre de défilement)
-.cote { display: flex; flex-direction: column; gap: 18px; padding: 20px 24px 20px 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
-.cote app-photo-hero { flex: 1 1 0; min-height: 190px; }
-.raccourcis { flex: none; list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.raccourcis li { display: flex; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--sn-bord); }
-.raccourcis li:last-child { border-bottom: 0; }
-.raccourcis .mat-icon { flex: none; color: var(--sn-principale); }
-.raccourcis div { display: flex; flex-direction: column; gap: 3px; font-size: .85rem; color: var(--sn-gris); }
-.raccourcis strong { color: var(--sn-encre); font-weight: 600; }
-.raccourcis .lien { margin-top: 2px; font-weight: 500; }
-
-@media (max-width: 1280px) {
-  .assistant { grid-template-columns: var(--largeur-liste) minmax(0, 1fr); }
-  .cote { display: none; }
-}
 @media (max-width: 1100px) {
   .assistant, .assistant.reduite { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .liste { display: none; }
@@ -128,7 +104,5 @@ header h1 { font-size: 2rem; margin: 0; }
 @media (max-width: 700px) {
   .discussion { padding: 12px; }
   .message, .message.moi { max-width: 100%; }
-  .exemples, .capacites { grid-template-columns: 1fr; }
   .garantie { display: none; }
-  .confirmation { margin-left: 0; }
 }

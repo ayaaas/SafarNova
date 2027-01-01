@@ -1,0 +1,4 @@
+// Le reste du style vient de connexion.scss
+.champs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-bottom: 8px; }
+.large { grid-column: 1 / -1; }
+@media (max-width: 420px) { .champs { grid-template-columns: 1fr; } }

@@ -41,7 +41,7 @@ import { Photo, urlPhoto } from './photos';
   styles: `
     :host { display: block; }
     .carte-photo { display: flex; flex-direction: column; gap: 14px; color: inherit; text-decoration: none; }
-    .image { position: relative; border-radius: 18px; overflow: hidden; background: #ebe9e4; }
+    .image { position: relative; border-radius: 18px; overflow: hidden; background: var(--sn-doux); }
     img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
     .cliquable { cursor: pointer; }
     .cliquable:hover img { transform: scale(1.035); }

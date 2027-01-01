@@ -34,7 +34,7 @@
         <span class="surtitre">Assistant de voyage</span>
         <h1>Votre <em>assistant</em></h1>
       </div>
-      <p class="garantie"><mat-icon>verified_user</mat-icon> Rien n'est réservé, modifié ou annulé sans votre confirmation.</p>
+      <p class="garantie">Rien n'est réservé, modifié ou annulé sans votre confirmation.</p>
     </header>
 
     <div class="fil" #fil aria-live="polite">
@@ -43,29 +43,20 @@
       } @else if (!messages().length && !erreur() && !attente()) {
         <div class="accueil">
           <app-photo-hero [compact]="true" [photos]="photosAccueil" surtitre="Lisbonne et cinq villes du Maroc" titre="Où souhaitez-vous"
-                          accent="partir&nbsp;?" sousTitre="Décrivez votre envie : dates, budget, ce que vous aimez. Ou commencez par un exemple." />
+                          accent="partir&nbsp;?" />
           <div class="exemples">
             @for (e of exemples; track e.texte) {
               <button type="button" class="exemple" (click)="envoyer(e.texte)">
-                <span class="icone"><mat-icon>{{ e.icone }}</mat-icon></span>
                 <span class="texte">{{ e.texte }}</span>
                 <mat-icon class="fleche">arrow_forward</mat-icon>
               </button>
             }
           </div>
-          <ul class="capacites">
-            @for (c of capacites; track c.titre) {
-              <li><mat-icon>{{ c.icone }}</mat-icon><strong>{{ c.titre }}</strong><span>{{ c.texte }}</span></li>
-            }
-          </ul>
         </div>
       }
 
       @for (m of messages(); track $index) {
         <article class="message" [class.moi]="m.role === 'utilisateur'">
-          @if (m.role === 'assistant') {
-            <span class="avatar" aria-hidden="true"><mat-icon>auto_awesome</mat-icon></span>
-          }
           <div class="contenu">
             <p class="bulle">{{ m.contenu }}</p>
             @if (m.itineraire; as it) { <app-carte-itineraire [itineraire]="it" /> }
@@ -94,14 +85,13 @@
 
       @if (attente()) {
         <p class="attente" role="status">
-          <span class="avatar" aria-hidden="true"><mat-icon>auto_awesome</mat-icon></span>
           <span class="points"><i></i><i></i><i></i></span> L'assistant prépare sa réponse
         </p>
       }
 
       @if (action(); as a) {
         <section class="confirmation" aria-label="Action à confirmer">
-          <span class="surtitre"><mat-icon>verified_user</mat-icon> Action à confirmer</span>
+          <span class="surtitre">Action à confirmer</span>
           <p>{{ a.resume }}</p>
           <div class="boutons">
             <button mat-flat-button type="button" (click)="decider('confirmer')">Confirmer</button>
@@ -116,29 +106,7 @@
     <form class="saisie" (ngSubmit)="envoyer()">
       <textarea name="message" rows="1" maxlength="2000" aria-label="Votre message" placeholder="Écrivez votre message"
                 [ngModel]="saisie()" (ngModelChange)="saisie.set($event)" (keydown.enter)="touche($event)"></textarea>
-      <button mat-flat-button type="submit" [disabled]="!peutEnvoyer()"><mat-icon>arrow_upward</mat-icon> Envoyer</button>
+      <button mat-flat-button type="submit" [disabled]="!peutEnvoyer()">Envoyer</button>
     </form>
   </section>
-
-  <aside class="cote" aria-label="Destination et raccourcis">
-    <app-photo-hero [carte]="true" [photos]="photosCote()" [surtitre]="destinationEnCours() ? 'Votre destination' : 'Nos destinations'"
-                    [titre]="nomDestination()" />
-    <ul class="raccourcis">
-      <li>
-        <mat-icon>tune</mat-icon>
-        <div><strong>Vos préférences comptent</strong><span>Centres d'intérêt, rythme et budget guident les propositions.</span>
-          <a class="lien" routerLink="/preferences">Mes préférences</a></div>
-      </li>
-      <li>
-        <mat-icon>travel_explore</mat-icon>
-        <div><strong>Chercher vous-même</strong><span>Hébergements, transports et activités avec les places restantes.</span>
-          <a class="lien" routerLink="/offres">Réserver</a></div>
-      </li>
-      <li>
-        <mat-icon>luggage</mat-icon>
-        <div><strong>Vos voyages</strong><span>Les itinéraires enregistrés et vos réservations y sont rassemblés.</span>
-          <a class="lien" routerLink="/voyages">Mes voyages</a></div>
-      </li>
-    </ul>
-  </aside>
 </div>

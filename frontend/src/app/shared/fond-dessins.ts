@@ -91,7 +91,7 @@ const COMPOSITIONS: Record<string, { poses: Pose[]; route?: Route }> = {
 };
 
 /**
- * Calque de dessins au trait derrière un écran (terre cuite et bleu pâles). Le parent doit avoir
+ * Calque de dessins au trait derrière un écran (aqua et bleu pâles). Le parent doit avoir
  * `position: relative; isolation: isolate` : le calque passe sous son contenu. Ignoré par les lecteurs d'écran.
  *
  *   <app-fond-dessins variante="tableau" />

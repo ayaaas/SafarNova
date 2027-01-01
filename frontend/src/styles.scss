@@ -1,9 +1,9 @@
 @use '@angular/material' as mat;
 
-// Palette Safarnova (méthode des quatre couleurs, à partir de la terre cuite des photos) :
-// - principale, terre cuite : surtitres, icônes, éléments sélectionnés, barres de budget ;
-// - accent, bleu atlantique : uniquement ce qui se clique (boutons, liens) ;
-// - clair, argile pâle : étiquettes, filets et dessins de fond ; foncé, brun : titres et texte.
+// Palette Safarnova (méthode des quatre couleurs, à partir du bleu aqua du logo) :
+// - principale, bleu aqua : surtitres, icônes, éléments sélectionnés, barres de budget ;
+// - accent, même aqua : ce qui se clique (boutons, liens) ;
+// - clair, aqua pâle : étiquettes, filets et dessins de fond ; foncé, bleu canard : titres et texte.
 // Polices et icônes installées avec npm (angular.json) : l'application fonctionne sans Internet.
 
 html {
@@ -15,20 +15,21 @@ html {
   ));
 
   // Palette
-  --sn-principale: #984f33; // → terre cuite
-  --sn-principale-fonce: #80432b; // → terre cuite au survol
-  --sn-accent: #1e679e; // → bleu atlantique, seulement pour ce qui se clique
-  --sn-accent-fonce: #185380; // → bleu au survol
-  --sn-clair: #cfa99a; // → argile pâle : étiquettes, dessins de fond
+  --sn-principale: #0a7787; // → bleu aqua
+  --sn-principale-fonce: #075d6a; // → bleu aqua au survol
+  --sn-accent: #0a7787; // → ce qui se clique (même aqua que la principale)
+  --sn-accent-fonce: #075d6a; // → aqua au survol
+  --sn-clair: #9fd0d7; // → aqua pâle : étiquettes, dessins de fond
   --sn-bleu-clair: #8fb3cf; // → bleu pâle : dessins de fond
-  --sn-fonce: #3a1e13; // → brun profond : titres et texte
+  --sn-logo: #0e8fa3; // → aqua du logo et du liseré
+  --sn-fonce: #12343b; // → bleu canard : titres et texte
 
   // Jetons utilisés par tous les écrans (A et B)
   --sn-encre: var(--sn-fonce); // → texte
-  --sn-gris: #75665f; // → texte secondaire (gris chaud)
-  --sn-bord: #ece2dd; // → bordures fines
-  --sn-doux: #f8f2ef; // → surfaces discrètes (encarts, survol)
-  --sn-teinte: #f3e7e2; // → étiquettes, puces non sélectionnées
+  --sn-gris: #5b6f74; // → texte secondaire (gris bleuté)
+  --sn-bord: #dbe8ea; // → bordures fines
+  --sn-doux: #f1f8f9; // → surfaces discrètes (encarts, survol)
+  --sn-teinte: #e2f2f4; // → étiquettes, puces non sélectionnées
   --sn-fond: #ffffff;
   --sn-rayon: 18px; // → cartes et photos
   --sn-rayon-petit: 12px; // → champs, encarts
@@ -47,28 +48,28 @@ html {
   --sn-terre-clair: var(--sn-doux);
   --sn-sable: var(--sn-fond);
 
-  // Thème Material : le bleu pour les commandes (focus, cases, interrupteurs), la terre cuite pour la sélection
+  // Thème Material : le bleu pour les commandes (focus, cases, interrupteurs), l'aqua pour la sélection
   --mat-sys-primary: var(--sn-accent);
   --mat-sys-hover-state-layer-opacity: 0; // → pas de fond qui apparaît au survol : c'est la couleur du texte qui change
   --mat-sys-on-primary: #ffffff;
-  --mat-sys-primary-container: #f3e7e2;
-  --mat-sys-on-primary-container: #3a1e13;
-  --mat-sys-secondary: #75665f;
-  --mat-sys-secondary-container: #984f33; // → puces et boutons bascule sélectionnés : terre cuite
+  --mat-sys-primary-container: #e2f2f4;
+  --mat-sys-on-primary-container: #12343b;
+  --mat-sys-secondary: #5b6f74;
+  --mat-sys-secondary-container: #0a7787; // → puces et boutons bascule sélectionnés : bleu aqua
   --mat-sys-on-secondary-container: #ffffff;
-  --mat-sys-tertiary: #984f33;
+  --mat-sys-tertiary: #0a7787;
   --mat-sys-surface: #ffffff;
   --mat-sys-background: #ffffff;
   --mat-sys-surface-container-lowest: #ffffff;
-  --mat-sys-surface-container-low: #fcf8f6;
-  --mat-sys-surface-container: #f8f2ef;
-  --mat-sys-surface-container-high: #f3e7e2;
-  --mat-sys-surface-container-highest: #ece2dd;
-  --mat-sys-surface-variant: #f3e7e2;
-  --mat-sys-on-surface: #3a1e13;
-  --mat-sys-on-surface-variant: #75665f;
-  --mat-sys-outline: #d8c7bf;
-  --mat-sys-outline-variant: #ece2dd;
+  --mat-sys-surface-container-low: #f8fcfc;
+  --mat-sys-surface-container: #f1f8f9;
+  --mat-sys-surface-container-high: #e2f2f4;
+  --mat-sys-surface-container-highest: #dbe8ea;
+  --mat-sys-surface-variant: #e2f2f4;
+  --mat-sys-on-surface: #12343b;
+  --mat-sys-on-surface-variant: #5b6f74;
+  --mat-sys-outline: #bcd3d7;
+  --mat-sys-outline-variant: #dbe8ea;
 
   // Composants Material : boutons en pilule (bleus s'ils sont pleins), champs arrondis
   @include mat.button-overrides((
@@ -80,7 +81,7 @@ html {
     outlined-container-shape: 999px,
     outlined-container-height: 44px,
     outlined-horizontal-padding: 20px,
-    outlined-outline-color: #d8c7bf,
+    outlined-outline-color: #bcd3d7,
     outlined-label-text-color: var(--sn-accent),
     text-container-shape: 999px,
     text-label-text-color: var(--sn-accent),
@@ -88,12 +89,12 @@ html {
     protected-container-shape: 999px,
   ));
   @include mat.icon-button-overrides((
-    icon-color: #3a1e13,
+    icon-color: #12343b,
   ));
   @include mat.form-field-overrides((
     outlined-container-shape: 12px,
-    outlined-outline-color: #dccbc3,
-    outlined-hover-outline-color: #3a1e13,
+    outlined-outline-color: #c3d8db,
+    outlined-hover-outline-color: #12343b,
     outlined-focus-outline-color: var(--sn-accent),
     outlined-focus-label-text-color: var(--sn-accent),
     outlined-caret-color: var(--sn-accent),
@@ -101,34 +102,34 @@ html {
   @include mat.button-toggle-overrides((
     shape: 999px,
     height: 40px,
-    divider-color: #ece2dd,
-    selected-state-background-color: #984f33,
+    divider-color: #dbe8ea,
+    selected-state-background-color: #0a7787,
     selected-state-text-color: #ffffff,
   ));
   @include mat.chips-overrides((
     container-shape-radius: 999px,
-    outline-color: #dccbc3,
-    label-text-color: #3a1e13,
+    outline-color: #c3d8db,
+    label-text-color: #12343b,
   ));
   @include mat.tabs-overrides((
-    active-indicator-color: #984f33,
-    active-focus-indicator-color: #984f33,
-    active-hover-indicator-color: #984f33,
-    active-label-text-color: #3a1e13,
-    active-focus-label-text-color: #3a1e13,
-    active-hover-label-text-color: #3a1e13,
-    inactive-label-text-color: #75665f,
-    inactive-hover-label-text-color: #984f33,
-    divider-color: #ece2dd,
+    active-indicator-color: #0a7787,
+    active-focus-indicator-color: #0a7787,
+    active-hover-indicator-color: #0a7787,
+    active-label-text-color: #12343b,
+    active-focus-label-text-color: #12343b,
+    active-hover-label-text-color: #12343b,
+    inactive-label-text-color: #5b6f74,
+    inactive-hover-label-text-color: #0a7787,
+    divider-color: #dbe8ea,
   ));
   @include mat.progress-bar-overrides((
-    active-indicator-color: #984f33,
-    track-color: #f3e7e2,
+    active-indicator-color: #0a7787,
+    track-color: #e2f2f4,
   ));
   @include mat.table-overrides((
     background-color: #ffffff,
-    header-headline-color: #75665f,
-    row-item-outline-color: #f3ebe7,
+    header-headline-color: #5b6f74,
+    row-item-outline-color: #e9f1f3,
     header-container-height: 48px,
     row-item-container-height: 56px,
   ));
@@ -166,7 +167,7 @@ a { color: inherit; }
 .lien:hover { text-decoration-thickness: 2px; }
 
 // Mise en page commune des écrans
-.page { max-width: 1240px; margin: 0 auto; padding: 32px 32px 104px; } // → le bas reste libre pour le bouton de l'assistant
+.page { max-width: 1120px; margin: 0 auto; padding: 48px 32px 112px; } // → le bas reste libre pour le bouton de l'assistant
 @media (max-width: 700px) { .page { padding: 24px 18px 96px; } }
 .entete-page { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
 .surtitre { display: block; margin-bottom: 8px; font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--sn-principale); }
@@ -203,7 +204,7 @@ a { color: inherit; }
 
 // Puces posées sur une photo (bandeaux, cartes)
 .puce-photo { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: .82rem; font-weight: 500;
-  color: #fff; background: rgba(58, 30, 19, .4); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+  color: #fff; background: rgba(18, 52, 59, .4); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
 .puce-photo .mat-icon { font-size: 16px; width: 16px; height: 16px; }
 
 // Tableaux Material : fond blanc, bordure fine, en-têtes discrets

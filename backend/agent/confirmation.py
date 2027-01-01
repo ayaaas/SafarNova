@@ -4,10 +4,10 @@ Un appel du modèle à gerer_reservation ne fait qu'enregistrer une action en at
 `decider`, appelée après un clic ou un « oui » du voyageur, l'envoie au serveur MCP.
 """
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Literal, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
@@ -15,9 +15,11 @@ from backend.agent import client_mcp, journal
 from backend.agent.journal import mad
 from db.models_agent import ActionEnAttente
 from db.models_voyage import Offre, Reservation
-from metier import ErreurMetier, reservations
+from metier import ErreurMetier, reservations, voyages
+from shared.schemas import Itineraire
 
 OUTIL_ECRITURE = "gerer_reservation"
+OUTIL_VOYAGE = "enregistrer_voyage"                           # → exécuté par le backend, sans passer par MCP
 OUI = {"oui", "oui je confirme", "oui merci", "oui vas y", "oui c est bon", "je confirme", "confirme", "confirmer",
        "ok", "d accord", "vas y", "c est bon", "yes"}
 NON = {"non", "non merci", "je refuse", "refuse", "refuser", "pas maintenant", "laisse tomber", "no"}
@@ -30,6 +32,12 @@ class DemandeReservation(BaseModel):
     date_debut: Optional[date] = None
     date_fin: Optional[date] = None
     nb_voyageurs: Optional[int] = None
+
+
+class DemandeVoyage(BaseModel):
+    date_debut: date
+    nb_voyageurs: int = Field(ge=1, le=50)
+    budget_mad: Optional[float] = Field(default=None, gt=0)
 
 
 def lire_decision(message: str) -> Optional[str]:
@@ -83,6 +91,47 @@ def proposer(db: Session, utilisateur_id: int, conversation_id: int, parametres:
     return action
 
 
+def proposer_voyage(db: Session, utilisateur_id: int, conversation_id: int, parametres: dict,
+                    itineraire: Optional[Itineraire]) -> ActionEnAttente:
+    """Le programme est copié dans l'action : ce qui est enregistré est exactement ce que le voyageur a validé."""
+    if itineraire is None:
+        raise ErreurMetier("PARAMETRE_INVALIDE", "Aucun programme dans cette conversation : il faut d'abord en créer un.")
+    d = DemandeVoyage(**parametres)
+    fin = d.date_debut + timedelta(days=len(itineraire.jours) - 1)
+    voyages.verifier_nouveau_voyage(db, itineraire.destination, d.date_debut, fin, d.nb_voyageurs, d.budget_mad)
+    nb_jours = len(itineraire.jours)
+    programme = f"Enregistrer le programme de {nb_jours} jour{'s' if nb_jours > 1 else ''}"
+    voyageur = voyages.profil_voyageur(db, utilisateur_id)
+    existant = voyageur and voyages.voyage_aux_dates(db, voyageur, itineraire.destination, d.date_debut, fin)
+    if existant:
+        resume = f"{programme} dans votre voyage « {existant.titre} »"
+        if any(i.destination_id == itineraire.destination for i in existant.itineraires):
+            resume += " (remplace l'itinéraire actuel)"
+    else:
+        budget = f", budget {mad(d.budget_mad)}" if d.budget_mad else ""
+        resume = (f"{programme} dans un nouveau voyage « {voyages.titre_par_defaut(db, itineraire.destination, d.date_debut, fin)} », "
+                  f"{_periode(d.date_debut, fin)} pour {d.nb_voyageurs} pers.{budget}")
+    action = ActionEnAttente(conversation_id=conversation_id, outil=OUTIL_VOYAGE, resume=resume, statut="en_attente",
+                             parametres={**d.model_dump(mode="json"), "date_fin": fin.isoformat(),
+                                         "voyage_id": existant.id if existant else None,
+                                         "itineraire": itineraire.model_dump(mode="json")})
+    db.add(action)
+    db.commit()
+    return action
+
+
+def _enregistrer_voyage(db: Session, utilisateur_id: int, p: dict) -> str:
+    voyageur = voyages.profil_voyageur(db, utilisateur_id)
+    itineraire = Itineraire(**p["itineraire"])
+    if p["voyage_id"]:
+        voyage = voyages.enregistrer_itineraire(db, voyages.obtenir_voyage(db, p["voyage_id"], voyageur), itineraire)
+    else:
+        voyage = voyages.creer_voyage(db, voyageur, itineraire.destination, date.fromisoformat(p["date_debut"]),
+                                      date.fromisoformat(p["date_fin"]), p["nb_voyageurs"], p["budget_mad"],
+                                      itineraire=itineraire)
+    return f"C'est enregistré : « {voyage.titre} » est dans Mes voyages."
+
+
 def actions_en_attente(db: Session, conversation_id: int) -> list[ActionEnAttente]:
     return list(db.scalars(select(ActionEnAttente).where(
         ActionEnAttente.conversation_id == conversation_id,
@@ -130,11 +179,21 @@ def decider(db: Session, utilisateur_id: int, conversation_id: int, action_id: i
         raise ErreurMetier("ACTION_EXPIREE", "Cette action a déjà été traitée ou n'est plus valable.")
 
     def noter(texte: str, statut: str) -> dict:
-        journal.enregistrer(db, utilisateur_id, conversation_id, outil, parametres, texte, statut)
+        visibles = {c: v for c, v in parametres.items() if c != "itineraire"}    # → le programme complet alourdirait le journal
+        journal.enregistrer(db, utilisateur_id, conversation_id, outil, visibles, texte, statut)
         return {"outil": outil, "statut": statut, "resume": texte}
 
     if decision == "refuser":
         return "D'accord, je n'ai rien enregistré.", noter(f"Refusé par le voyageur : {resume}", "refuse")
+
+    if outil == OUTIL_VOYAGE:
+        try:
+            phrase = _enregistrer_voyage(db, utilisateur_id, parametres)
+        except ErreurMetier as erreur:                                          # → ex. date de départ passée entre-temps
+            db.rollback()
+            _changer_statut(db, action_id, "confirmee", "echec")
+            return f"Je n'ai pas pu enregistrer ce programme : {erreur.message}", noter(f"{erreur.code} : {erreur.message}", "erreur")
+        return phrase, noter(phrase, "succes")
 
     try:
         resultat = client_mcp.appeler_outil(client_mcp.decouvrir_outils(utilisateur_id)[outil], parametres)

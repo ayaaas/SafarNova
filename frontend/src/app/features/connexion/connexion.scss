@@ -1,47 +1,16 @@
 .ecran { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(380px, 1fr); min-height: 100vh; background: #fff; }
 
-// Visuel : photos en fondu, dans un cadre arrondi
-.visuel { position: relative; margin: 16px 0 16px 16px; border-radius: 28px; overflow: hidden; background: #1c1c1c; min-height: 560px; }
-.visuel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04);
-  transition: opacity 1.4s ease, transform 8s ease-out; }
-.visuel img.visible { opacity: 1; transform: scale(1); }
-.voile { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 36px 40px; color: #fff;
-  background: linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 100%); }
-.haut { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.marque { font-family: var(--sn-serif); font-size: 1.7rem; letter-spacing: -0.02em; }
-.legende { padding: 6px 12px; border-radius: 999px; font-size: .78rem; font-weight: 500; background: rgba(58,30,19,.4);
-  backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
-.accroche { max-width: 34rem; }
-.accroche h1 { color: #fff; font-size: clamp(2.2rem, 3.6vw, 3.3rem); margin-bottom: 14px; }
-.accroche p { font-size: 1.02rem; line-height: 1.55; opacity: .9; margin: 0 0 22px; }
-.villes { display: flex; gap: 6px; flex-wrap: wrap; }
-.villes button { font: inherit; font-size: .82rem; color: #fff; cursor: pointer; padding: 6px 12px; border-radius: 999px; border: 0;
-  background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); backdrop-filter: blur(8px); transition: background .2s; }
-.villes button.active { background: #fff; color: var(--sn-encre); }
-
 // Formulaire
 .formulaire { position: relative; isolation: isolate; display: grid; place-items: center; padding: 40px 32px; }
 .carte-connexion { width: min(400px, 100%); display: flex; flex-direction: column; }
-.carte-connexion h2 { font-size: 2.3rem; line-height: 1.1; margin: 0 0 8px; }
-.intro { margin: 0 0 28px; line-height: 1.5; }
+.carte-connexion h2 { font-size: 2.3rem; line-height: 1.1; margin: 0 0 28px; }
 .valider { height: 50px; margin-top: 8px; font-size: 1rem; }
 .valider mat-spinner { margin: 0 auto; --mat-progress-spinner-active-indicator-color: #fff; }
 .info { display: flex; gap: 8px; align-items: center; background: var(--sn-alerte-clair); color: var(--sn-alerte);
   border-radius: var(--sn-rayon-petit); padding: 10px 14px; margin-bottom: 16px; }
 .erreur-page { margin-bottom: 8px; }
-.demo { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--sn-bord); }
-.demo .muet { margin: 0 0 10px; font-size: .8rem; }
-.comptes { display: flex; flex-wrap: wrap; gap: 8px; }
-.compte { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; cursor: pointer; font: inherit; color: inherit;
-  border: 1px solid var(--sn-bord); background: #fff; border-radius: 14px; padding: 8px 14px; transition: border-color .15s; }
-.compte:hover, .compte.choisi { border-color: var(--sn-accent); }
-.compte strong { font-weight: 500; font-size: .88rem; }
-.compte small { color: var(--sn-gris); font-size: .72rem; }
+.autre { margin: 28px 0 0; text-align: center; color: var(--sn-gris); font-size: .92rem; }
 
 @media (max-width: 900px) {
   .ecran { grid-template-columns: 1fr; }
-  .visuel { margin: 12px 12px 0; min-height: 300px; border-radius: 20px; }
-  .voile { padding: 22px; }
-  .accroche h1 { font-size: 1.9rem; }
-  .accroche p { display: none; }
 }

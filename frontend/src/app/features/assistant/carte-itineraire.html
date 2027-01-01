@@ -1,30 +1,19 @@
 <section class="itineraire" aria-label="Itinéraire proposé">
-  <header class="tete">
-    @if (photoTete(); as ph) {
-      <img [src]="urlPhoto(ph, true)" [alt]="ph.alt" />
-    }
-    <div class="titre">
-      <span class="surtitre">Itinéraire proposé</span>
-      <h2>{{ destinations[itineraire().destination] ?? itineraire().destination }}, <em>{{ itineraire().jours.length }} jour{{ itineraire().jours.length > 1 ? 's' : '' }}</em></h2>
-    </div>
-  </header>
   <div class="corps">
+    <span class="surtitre">Itinéraire proposé</span>
+    <h2>{{ destinations[itineraire().destination] ?? itineraire().destination }}, <em>{{ itineraire().jours.length }} jour{{ itineraire().jours.length > 1 ? 's' : '' }}</em></h2>
     <p class="muet intro">Chaque étape vient d'un guide de l'agence, cité avec sa page.</p>
     @for (avertissement of itineraire().avertissements; track $index) {
       <p class="avertissement"><mat-icon>info</mat-icon> {{ avertissement }}</p>
     }
     <ol class="jours">
-      @for (jour of itineraire().jours; track jour.jour; let j = $index) {
+      @for (jour of itineraire().jours; track jour.jour) {
         <li class="jour">
-          @if (photosJours()[j]; as ph) {
-            <img class="vignette" [src]="urlPhoto(ph)" [alt]="ph.alt" loading="lazy" />
-          }
           <div class="contenu-jour">
             <span class="surtitre">Jour {{ jour.jour }}</span>
             <ol class="etapes">
-              @for (etape of jour.etapes; track $index; let e = $index) {
+              @for (etape of jour.etapes; track $index) {
                 <li>
-                  <span class="ordre">{{ e + 1 }}</span>
                   <div>
                     <strong>{{ etape.lieu }}</strong>
                     <span class="muet">
@@ -40,26 +29,32 @@
       }
     </ol>
 
-  @if (voyages().length) {
     <div class="enregistrer">
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Ajouter à un voyage</mat-label>
-        <mat-select [value]="voyageId()" (selectionChange)="choisir($event.value)">
-          @for (v of voyages(); track v.id) {
-            <mat-option [value]="v.id">{{ v.titre }} ({{ v.date_debut | date: 'd MMM' }})</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
       @if (enregistreDans(); as id) {
         <span class="pastille succes"><mat-icon>check</mat-icon> Enregistré</span>
         <a mat-button [routerLink]="['/voyages', id]">Voir le voyage</a>
-      } @else {
-        <button mat-stroked-button type="button" [disabled]="voyageId() === null || envoi()" (click)="enregistrer()">
-          {{ remplace() ? "Remplacer l'itinéraire actuel" : "Enregistrer l'itinéraire" }}
-        </button>
+      } @else if (charge()) {
+        <h3>Garder ce programme</h3>
+        @if (voyages().length) {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Enregistrer dans</mat-label>
+            <mat-select [value]="voyageId()" (selectionChange)="choisir($event.value)">
+              <mat-option [value]="null">Un nouveau voyage</mat-option>
+              @for (v of voyages(); track v.id) {
+                <mat-option [value]="v.id">{{ v.titre }} ({{ v.date_debut | date: 'd MMM' }})</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+        @if (voyageId() === null) {
+          <app-formulaire-voyage [itineraire]="itineraire()" (cree)="enregistreDans.set($event.id)" />
+        } @else {
+          <button mat-flat-button type="button" [disabled]="envoi()" (click)="enregistrer()">
+            {{ remplace() ? "Remplacer l'itinéraire actuel" : "Enregistrer l'itinéraire" }}
+          </button>
+        }
       }
     </div>
     @if (erreur()) { <p class="erreur-page">{{ erreur() }}</p> }
-  }
   </div>
 </section>

@@ -1,8 +1,9 @@
+<div class="lisere" aria-hidden="true"></div>
 <header class="barre">
   @if (etroit()) {
     <button mat-icon-button (click)="tiroir.open()" aria-label="Ouvrir le menu"><mat-icon>menu</mat-icon></button>
   }
-  <a class="marque" [routerLink]="auth.accueil()">Safarnova</a>
+  <a class="marque" [routerLink]="auth.accueil()" aria-label="Safarnova, accueil"><app-logo /></a>
 
   @if (!etroit()) {
     <nav class="navigation" aria-label="Navigation principale">
@@ -44,7 +45,7 @@
   <!-- Tiroir : seulement sur petit écran, ouvert par le bouton menu -->
   <mat-sidenav #tiroir mode="over" class="tiroir" fixedInViewport>
     <div class="tete-tiroir">
-      <span class="marque">Safarnova</span>
+      <app-logo class="marque" />
       <button mat-icon-button (click)="tiroir.close()" aria-label="Fermer le menu"><mat-icon>close</mat-icon></button>
     </div>
     <mat-nav-list>
