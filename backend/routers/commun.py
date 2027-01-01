@@ -12,7 +12,8 @@ from metier.voyages import obtenir_ou_creer_profil
 from shared.schemas import UtilisateurCourant
 
 STATUTS = {"ACCES_REFUSE": 403, "RESERVATION_INTROUVABLE": 404, "OFFRE_COMPLETE": 409, "BUDGET_INSUFFISANT": 409,
-           "RESERVATION_DEJA_ANNULEE": 409}                   # → 400 pour les autres codes
+           "RESERVATION_DEJA_ANNULEE": 409, "ACTION_EXPIREE": 409,
+           "AGENT_INDISPONIBLE": 503, "MCP_INDISPONIBLE": 503}  # → 400 pour les autres codes
 
 
 class RouteMetier(APIRoute):
