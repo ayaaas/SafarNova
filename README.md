@@ -124,10 +124,13 @@ changement.
 python -m db.seed_auth        # 13 comptes de démonstration
 python -m db.seed_voyage      # offres, voyages et réservations
 python -m rag.indexer         # index du corpus, nécessaire avec USE_RAG_STUB=false
+python -m db.seed_itineraires # itinéraires de démonstration pour 4 voyages (après l'index)
 ```
 
-`db.seed_voyage` efface les voyages et réservations existants. Ses dates sont calculées à partir du jour du
-lancement. La première indexation télécharge le modèle d'embeddings.
+`db.seed_voyage` efface les voyages, réservations et itinéraires existants. Ses dates sont calculées à partir du
+jour du lancement. La première indexation télécharge le modèle d'embeddings. `db.seed_itineraires` n'appelle pas le
+modèle : il choisit des lieux des guides et passe par le même validateur que l'assistant, donc chaque étape garde sa
+source. Le « Week-end à Marrakech » d'Anas reste sans itinéraire, pour le créer en direct avec l'assistant.
 
 **2. Démarrer les serveurs**, chacun dans son terminal, avec l'environnement activé
 
@@ -210,6 +213,7 @@ L'interface utilisée par l'agent est `rag/api.py`.
 | `db/models_voyage.py` | Voyageurs, préférences, destinations, offres, voyages, itinéraires, étapes, réservations |
 | `db/models_agent.py` | Conversations, messages, actions en attente de confirmation, journal de l'agent |
 | `db/seed_voyage.py` | 6 destinations, 45 offres, 10 voyageurs, 11 voyages, 20 réservations |
+| `db/seed_itineraires.py` | Itinéraires de démonstration (Lisbonne, Agadir, Fès et Chefchaouen, Tanger), étapes tirées des guides |
 | `metier/disponibilites.py` | Recherche d'offres, contrôle des dates, places restantes |
 | `metier/budget.py` | Budget d'un voyage, frais d'annulation, propositions d'ajustement |
 | `metier/reservations.py` | Création, modification, annulation et simulation |
