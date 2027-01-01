@@ -4,11 +4,16 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { messageErreur } from '../../core/erreurs';
+import { ecrire, lire } from '../../core/stockage';
 import { ActionEnAttente, ChatService, MessageChat, ReponseChat, ResumeConversation } from '../../services/chat.service';
-import { statut } from '../../shared/libelles';
+import { CAPACITES_ASSISTANT, EXEMPLES_ASSISTANT } from '../../shared/assistant';
+import { DESTINATIONS, statut } from '../../shared/libelles';
+import { FondDessinsComponent } from '../../shared/fond-dessins';
+import { PhotoHeroComponent } from '../../shared/photo-hero';
+import { photosCarrousel, VILLES } from '../../shared/photos';
 import { SourceComponent } from '../../shared/source';
 import { CarteItineraire } from './carte-itineraire';
 
@@ -29,7 +34,7 @@ const OUTILS: Partial<Record<string, string>> = {
 /** Assistant conversationnel. L'adresse garde la conversation ouverte : /assistant?conversation=4 */
 @Component({
   selector: 'app-assistant',
-  imports: [DatePipe, FormsModule, MatButtonModule, MatIconModule, MatProgressBarModule, SourceComponent, CarteItineraire],
+  imports: [DatePipe, FormsModule, RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, SourceComponent, CarteItineraire, PhotoHeroComponent, FondDessinsComponent],
   templateUrl: './assistant.html',
   styleUrl: './assistant.scss',
 })
@@ -47,16 +52,27 @@ export class Assistant implements OnInit {
   protected attente = signal(false); // → l'assistant prépare sa réponse
   protected erreur = signal<string | null>(null);
   protected listeOuverte = signal(false); // → sur téléphone
+  protected listeReduite = signal(lire('sn.conversations.reduites') === 'oui'); // → grand écran : liste repliée, choix gardé d'une visite à l'autre
   protected saisie = signal('');
   protected peutEnvoyer = computed(() => !!this.saisie().trim() && !this.attente() && !this.chargement());
 
+  protected replierListe(reduite: boolean): void {
+    this.listeReduite.set(reduite);
+    ecrire('sn.conversations.reduites', reduite ? 'oui' : null);
+  }
+
   protected statut = statut;
-  protected exemples = [
-    'Prépare-moi trois jours à Lisbonne',
-    'Quelles sont les conditions d’annulation ?',
-    'Montre-moi mes réservations',
-    'Organise-moi un week-end',
-  ];
+  protected exemples = EXEMPLES_ASSISTANT;
+  protected capacites = CAPACITES_ASSISTANT;
+
+  // Photos : l'accueil montre les six destinations ; la colonne de droite suit la destination du dernier itinéraire
+  protected photosAccueil = photosCarrousel(VILLES, 8, 3);
+  protected destinationEnCours = computed(() => [...this.messages()].reverse().find((m) => m.itineraire)?.itineraire?.destination ?? null);
+  protected photosCote = computed(() => photosCarrousel(this.destinationEnCours() ? [this.destinationEnCours()!] : VILLES, 8));
+  protected nomDestination = computed(() => {
+    const d = this.destinationEnCours();
+    return d ? (DESTINATIONS[d] ?? d) : 'Six destinations';
+  });
 
   private fil = viewChild<ElementRef<HTMLElement>>('fil');
   private ouverture = 0; // → une réponse tardive ne doit pas s'afficher dans une autre conversation
@@ -73,12 +89,18 @@ export class Assistant implements OnInit {
       this.action();
       this.attente();
       const fil = this.fil()?.nativeElement;
-      if (fil) setTimeout(() => fil.scrollTo({ top: fil.scrollHeight }));
+      if (fil && this.messages().length) setTimeout(() => fil.scrollTo({ top: fil.scrollHeight })); // → l'accueil reste en haut
     });
   }
 
   ngOnInit(): void {
     this.rafraichirListe();
+    // → question venue du bouton flottant ou du tableau de bord : envoyée dans une nouvelle conversation
+    const question = (history.state as { question?: string } | null)?.question;
+    if (question && !this.conversation()) {
+      history.replaceState({ ...history.state, question: null }, ''); // → pas renvoyée si la page est rechargée
+      this.envoyer(question);
+    }
   }
 
   protected aller(id: number | null): void {
