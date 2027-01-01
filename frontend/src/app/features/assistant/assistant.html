@@ -1,6 +1,18 @@
-<div class="assistant">
+<div class="assistant" [class.reduite]="listeReduite()">
   <aside class="liste" [class.ouverte]="listeOuverte()" aria-label="Conversations">
-    <button mat-flat-button type="button" (click)="aller(null)"><mat-icon>add</mat-icon> Nouvelle conversation</button>
+    <app-fond-dessins variante="assistant" />
+    <div class="rail">
+      <button type="button" class="replier" (click)="replierListe(!listeReduite())" [attr.aria-expanded]="!listeReduite()"
+              [attr.aria-label]="listeReduite() ? 'Afficher les conversations' : 'Replier les conversations'"
+              [attr.title]="listeReduite() ? 'Afficher les conversations' : 'Replier les conversations'">
+        <mat-icon>{{ listeReduite() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+      </button>
+      <button type="button" class="nouvelle-icone" (click)="aller(null)" aria-label="Nouvelle conversation" title="Nouvelle conversation">
+        <mat-icon>add</mat-icon>
+      </button>
+    </div>
+    <button mat-stroked-button type="button" class="nouvelle" (click)="aller(null)"><mat-icon>add</mat-icon> Nouvelle conversation</button>
+    <span class="surtitre titre-liste">Vos conversations</span>
     <nav>
       @for (c of conversations(); track c.id) {
         <button type="button" class="conversation" [class.active]="c.id === courante()" [attr.aria-current]="c.id === courante() ? 'true' : null" (click)="aller(c.id)">
@@ -18,60 +30,79 @@
       <button mat-icon-button type="button" class="bouton-liste" (click)="listeOuverte.set(!listeOuverte())" [attr.aria-expanded]="listeOuverte()" aria-label="Afficher les conversations">
         <mat-icon>history</mat-icon>
       </button>
-      <div>
-        <h1>Assistant</h1>
-        <p class="sous-titre">Rien n'est réservé, modifié ou annulé sans votre confirmation.</p>
+      <div class="titres">
+        <span class="surtitre">Assistant de voyage</span>
+        <h1>Votre <em>assistant</em></h1>
       </div>
+      <p class="garantie"><mat-icon>verified_user</mat-icon> Rien n'est réservé, modifié ou annulé sans votre confirmation.</p>
     </header>
 
     <div class="fil" #fil aria-live="polite">
       @if (chargement()) {
         <mat-progress-bar mode="indeterminate" />
-      } @else if (!messages().length && !erreur()) {
+      } @else if (!messages().length && !erreur() && !attente()) {
         <div class="accueil">
-          <h2>Où souhaitez-vous partir ?</h2>
-          <p class="muet">Décrivez votre voyage ou commencez par un exemple.</p>
+          <app-photo-hero [compact]="true" [photos]="photosAccueil" surtitre="Lisbonne et cinq villes du Maroc" titre="Où souhaitez-vous"
+                          accent="partir&nbsp;?" sousTitre="Décrivez votre envie : dates, budget, ce que vous aimez. Ou commencez par un exemple." />
           <div class="exemples">
-            @for (exemple of exemples; track exemple) {
-              <button mat-stroked-button type="button" (click)="envoyer(exemple)">{{ exemple }}</button>
+            @for (e of exemples; track e.texte) {
+              <button type="button" class="exemple" (click)="envoyer(e.texte)">
+                <span class="icone"><mat-icon>{{ e.icone }}</mat-icon></span>
+                <span class="texte">{{ e.texte }}</span>
+                <mat-icon class="fleche">arrow_forward</mat-icon>
+              </button>
             }
           </div>
+          <ul class="capacites">
+            @for (c of capacites; track c.titre) {
+              <li><mat-icon>{{ c.icone }}</mat-icon><strong>{{ c.titre }}</strong><span>{{ c.texte }}</span></li>
+            }
+          </ul>
         </div>
       }
 
       @for (m of messages(); track $index) {
         <article class="message" [class.moi]="m.role === 'utilisateur'">
-          <p class="bulle">{{ m.contenu }}</p>
-          @if (m.itineraire; as it) { <app-carte-itineraire [itineraire]="it" /> }
-          @if (m.sources.length && !m.itineraire) {
-            <div class="sources">
-              @for (s of m.sources; track $index) { <app-source [source]="s" /> }
-            </div>
+          @if (m.role === 'assistant') {
+            <span class="avatar" aria-hidden="true"><mat-icon>auto_awesome</mat-icon></span>
           }
-          @if (m.outils_appeles.length) {
-            <details class="outils">
-              <summary>{{ m.outils_appeles.length === 1 ? '1 outil utilisé' : m.outils_appeles.length + ' outils utilisés' }}</summary>
-              <ul>
-                @for (o of m.outils_appeles; track $index) {
-                  <li>
-                    <strong>{{ libelleOutil(o.outil) }}</strong>
-                    <span class="pastille" [class]="statut(o.statut).classe">{{ statut(o.statut).libelle }}</span>
-                    <span class="muet">{{ o.resume }}</span>
-                  </li>
-                }
-              </ul>
-            </details>
-          }
+          <div class="contenu">
+            <p class="bulle">{{ m.contenu }}</p>
+            @if (m.itineraire; as it) { <app-carte-itineraire [itineraire]="it" /> }
+            @if (m.sources.length && !m.itineraire) {
+              <div class="sources">
+                @for (s of m.sources; track $index) { <app-source [source]="s" /> }
+              </div>
+            }
+            @if (m.outils_appeles.length) {
+              <details class="outils">
+                <summary>{{ m.outils_appeles.length === 1 ? '1 outil utilisé' : m.outils_appeles.length + ' outils utilisés' }}</summary>
+                <ul>
+                  @for (o of m.outils_appeles; track $index) {
+                    <li>
+                      <strong>{{ libelleOutil(o.outil) }}</strong>
+                      <span class="pastille" [class]="statut(o.statut).classe">{{ statut(o.statut).libelle }}</span>
+                      <span class="muet">{{ o.resume }}</span>
+                    </li>
+                  }
+                </ul>
+              </details>
+            }
+          </div>
         </article>
       }
 
       @if (attente()) {
-        <p class="attente" role="status"><mat-icon>more_horiz</mat-icon> L'assistant prépare sa réponse…</p>
+        <p class="attente" role="status">
+          <span class="avatar" aria-hidden="true"><mat-icon>auto_awesome</mat-icon></span>
+          <span class="points"><i></i><i></i><i></i></span> L'assistant prépare sa réponse
+        </p>
       }
 
       @if (action(); as a) {
         <section class="confirmation" aria-label="Action à confirmer">
-          <p><strong>{{ a.resume }}</strong></p>
+          <span class="surtitre"><mat-icon>verified_user</mat-icon> Action à confirmer</span>
+          <p>{{ a.resume }}</p>
           <div class="boutons">
             <button mat-flat-button type="button" (click)="decider('confirmer')">Confirmer</button>
             <button mat-stroked-button type="button" (click)="decider('refuser')">Refuser</button>
@@ -83,9 +114,31 @@
     @if (erreur()) { <p class="erreur-page" role="alert"><mat-icon>error</mat-icon> {{ erreur() }}</p> }
 
     <form class="saisie" (ngSubmit)="envoyer()">
-      <textarea name="message" rows="2" maxlength="2000" aria-label="Votre message" placeholder="Écrivez votre message"
+      <textarea name="message" rows="1" maxlength="2000" aria-label="Votre message" placeholder="Écrivez votre message"
                 [ngModel]="saisie()" (ngModelChange)="saisie.set($event)" (keydown.enter)="touche($event)"></textarea>
-      <button mat-flat-button type="submit" [disabled]="!peutEnvoyer()"><mat-icon>send</mat-icon> Envoyer</button>
+      <button mat-flat-button type="submit" [disabled]="!peutEnvoyer()"><mat-icon>arrow_upward</mat-icon> Envoyer</button>
     </form>
   </section>
+
+  <aside class="cote" aria-label="Destination et raccourcis">
+    <app-photo-hero [carte]="true" [photos]="photosCote()" [surtitre]="destinationEnCours() ? 'Votre destination' : 'Nos destinations'"
+                    [titre]="nomDestination()" />
+    <ul class="raccourcis">
+      <li>
+        <mat-icon>tune</mat-icon>
+        <div><strong>Vos préférences comptent</strong><span>Centres d'intérêt, rythme et budget guident les propositions.</span>
+          <a class="lien" routerLink="/preferences">Mes préférences</a></div>
+      </li>
+      <li>
+        <mat-icon>travel_explore</mat-icon>
+        <div><strong>Chercher vous-même</strong><span>Hébergements, transports et activités avec les places restantes.</span>
+          <a class="lien" routerLink="/offres">Réserver</a></div>
+      </li>
+      <li>
+        <mat-icon>luggage</mat-icon>
+        <div><strong>Vos voyages</strong><span>Les itinéraires enregistrés et vos réservations y sont rassemblés.</span>
+          <a class="lien" routerLink="/voyages">Mes voyages</a></div>
+      </li>
+    </ul>
+  </aside>
 </div>

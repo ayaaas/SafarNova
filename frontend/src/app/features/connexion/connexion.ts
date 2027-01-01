@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,6 +9,9 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { CONFIG } from '../../core/config';
 import { messageErreur } from '../../core/erreurs';
+import { DESTINATIONS } from '../../shared/libelles';
+import { FondDessinsComponent } from '../../shared/fond-dessins';
+import { legende, PHOTOS_CONNEXION, urlPhoto, VILLES } from '../../shared/photos';
 
 /** Comptes du plan (section 3.2), proposés en un clic pour la démonstration. */
 const COMPTES_DEMO = [
@@ -21,7 +24,7 @@ const COMPTES_DEMO = [
 
 @Component({
   selector: 'app-connexion',
-  imports: [FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, FondDessinsComponent],
   templateUrl: './connexion.html',
   styleUrl: './connexion.scss',
 })
@@ -38,6 +41,23 @@ export class Connexion {
   protected enCours = signal(false);
   protected erreur = signal<string | null>(null);
   protected comptesDemo = CONFIG.comptesDemo ? COMPTES_DEMO : [];
+
+  // Visuel : deux vues larges par ville, en fondu toutes les 6 secondes (immobile si l'utilisateur réduit les animations)
+  protected photos = PHOTOS_CONNEXION.map((photo) => ({ photo, url: urlPhoto(photo, true), legende: legende(photo) }));
+  protected villes = VILLES.map((id) => ({ id, nom: DESTINATIONS[id] ?? id }));
+  protected indexPhoto = signal(0);
+
+  /** Pastille d'une ville : affiche sa première photo. */
+  protected voirVille(ville: string): void {
+    const i = this.photos.findIndex((p) => p.photo.ville === ville);
+    if (i >= 0) this.indexPhoto.set(i);
+  }
+
+  constructor() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const minuteur = setInterval(() => this.indexPhoto.update((i) => (i + 1) % this.photos.length), 6000);
+    inject(DestroyRef).onDestroy(() => clearInterval(minuteur)); // → arrêté en quittant l'écran
+  }
 
   protected remplir(email: string): void {
     this.email = email;

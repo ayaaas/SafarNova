@@ -1,41 +1,67 @@
-<mat-toolbar class="barre">
-  @if (mobile()) {
-    <button mat-icon-button (click)="nav.toggle()" aria-label="Ouvrir le menu"><mat-icon>menu</mat-icon></button>
+<header class="barre">
+  @if (etroit()) {
+    <button mat-icon-button (click)="tiroir.open()" aria-label="Ouvrir le menu"><mat-icon>menu</mat-icon></button>
   }
-  <a class="marque" routerLink="/">
-    <span class="logo"><mat-icon>explore</mat-icon></span>
-    Safarnova
-  </a>
+  <a class="marque" [routerLink]="auth.accueil()">Safarnova</a>
+
+  @if (!etroit()) {
+    <nav class="navigation" aria-label="Navigation principale">
+      @for (entree of menu(); track entree.lien + entree.libelle) {
+        <a [routerLink]="entree.lien" routerLinkActive="actif">{{ entree.libelle }}</a>
+      }
+    </nav>
+  }
   <span class="espace"></span>
+
   @if (mocks) {
-    <span class="pastille alerte" matTooltip="Voyages et journal : données fictives en attendant l'API de la partie B">Données de démo</span>
+    <span class="pastille alerte" matTooltip="Voyages et journal : données fictives">Données de démo</span>
   }
   @if (auth.utilisateur(); as moi) {
-    <div class="profil">
+    <button class="profil" [matMenuTriggerFor]="menuProfil" [attr.aria-label]="'Menu du compte de ' + moi.nom">
       <span class="avatar">{{ initiales() }}</span>
-      <span class="identite">
+      @if (!etroit()) {
+        <span class="nom">{{ moi.nom }}</span>
+      }
+      <mat-icon>expand_more</mat-icon>
+    </button>
+
+    <mat-menu #menuProfil="matMenu" xPosition="before" class="menu-profil">
+      <div class="identite" (click)="$event.stopPropagation()">
         <strong>{{ moi.nom }}</strong>
-        <small>{{ roles[moi.role] }}</small>
-      </span>
-    </div>
+        <span>{{ roles[moi.role] }}</span>
+        <span class="email">{{ moi.email }}</span>
+      </div>
+      <mat-divider />
+      @if (auth.aLeRole('voyageur')) {
+        <a mat-menu-item routerLink="/preferences"><mat-icon>tune</mat-icon> Mes préférences</a>
+      }
+      <button mat-menu-item (click)="auth.deconnecter()"><mat-icon>logout</mat-icon> Se déconnecter</button>
+    </mat-menu>
   }
-  <button mat-icon-button (click)="auth.deconnecter()" matTooltip="Se déconnecter" aria-label="Se déconnecter">
-    <mat-icon>logout</mat-icon>
-  </button>
-</mat-toolbar>
+</header>
 
 <mat-sidenav-container class="conteneur">
-  <mat-sidenav #nav [mode]="mobile() ? 'over' : 'side'" [opened]="!mobile()" class="menu">
+  <!-- Tiroir : seulement sur petit écran, ouvert par le bouton menu -->
+  <mat-sidenav #tiroir mode="over" class="tiroir" fixedInViewport>
+    <div class="tete-tiroir">
+      <span class="marque">Safarnova</span>
+      <button mat-icon-button (click)="tiroir.close()" aria-label="Fermer le menu"><mat-icon>close</mat-icon></button>
+    </div>
     <mat-nav-list>
       @for (entree of menu(); track entree.lien + entree.libelle) {
-        <a mat-list-item [routerLink]="entree.lien" routerLinkActive="actif" (click)="mobile() && nav.close()">
+        <a mat-list-item [routerLink]="entree.lien" routerLinkActive="actif" (click)="tiroir.close()">
           <mat-icon matListItemIcon>{{ entree.icone }}</mat-icon>
           <span matListItemTitle>{{ entree.libelle }}</span>
         </a>
       }
     </mat-nav-list>
   </mat-sidenav>
-  <mat-sidenav-content>
+
+  <mat-sidenav-content class="contenu">
     <router-outlet />
   </mat-sidenav-content>
 </mat-sidenav-container>
+
+@if (lanceur()) {
+  <app-lanceur-assistant />
+}

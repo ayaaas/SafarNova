@@ -1,7 +1,8 @@
 <div class="page">
   <header class="entete-page">
     <div>
-      <h1>Documents du corpus</h1>
+      <span class="surtitre">Administration</span>
+      <h1>Documents du <em>corpus</em></h1>
       <p class="sous-titre">Les guides et conditions que l'assistant cite. Un document obsolète n'est plus jamais utilisé dans les réponses.</p>
     </div>
     <div class="actions">
@@ -87,11 +88,11 @@
     </form>
   }
 
-  <section class="chiffres">
-    <div><strong>{{ actifs().length }}</strong><span>documents actifs</span></div>
-    <div><strong>{{ documents().length - actifs().length }}</strong><span>obsolètes</span></div>
-    <div><strong>{{ totalFragments() }}</strong><span>fragments cherchables</span></div>
-    <div><strong>{{ nbFormats() }}</strong><span>formats</span></div>
+  <section class="chiffres-cles">
+    <div><strong class="chiffre">{{ actifs().length }}</strong><span>documents actifs</span></div>
+    <div><strong class="chiffre">{{ documents().length - actifs().length }}</strong><span>obsolètes</span></div>
+    <div><strong class="chiffre">{{ totalFragments() }}</strong><span>fragments cherchables</span></div>
+    <div><strong class="chiffre">{{ nbFormats() }}</strong><span>formats</span></div>
   </section>
 
   <div class="grille-filtres filtres">

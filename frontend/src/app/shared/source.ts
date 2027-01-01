@@ -20,9 +20,9 @@ import { Source } from '../core/modeles';
     </span>
   `,
   styles: `
-    .source { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: .8rem;
-      color: var(--sn-ocean); background: var(--sn-ocean-clair); border-radius: 8px; padding: 2px 8px; }
-    .mat-icon { font-size: 15px; width: 15px; height: 15px; }
+    .source { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: .78rem;
+      color: var(--sn-fonce); background: var(--sn-teinte); border-radius: 12px; padding: 3px 10px; }
+    .mat-icon { font-size: 15px; width: 15px; height: 15px; color: var(--sn-principale); }
     .titre { font-weight: 600; }
     .section { color: var(--sn-gris); }
   `,

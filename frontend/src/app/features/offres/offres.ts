@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -17,12 +17,19 @@ import { VoyagesService } from '../../services/voyages.service';
 import { dansJours, nuits } from '../../shared/dates';
 import { DESTINATIONS, TYPES_OFFRE } from '../../shared/libelles';
 import { MadPipe } from '../../shared/mad.pipe';
+import { FondDessinsComponent } from '../../shared/fond-dessins';
+import { PhotoHeroComponent } from '../../shared/photo-hero';
+import { photosCarrousel } from '../../shared/photos';
+import { OFFRE_AGENCE, PRESENTATION_VILLES } from '../../shared/villes';
 
-/** Recherche d'offres aux dates voulues ; un voyageur peut réserver après un récapitulatif. */
+/**
+ * Offres de l'agence (hébergements, transports, activités) aux dates voulues, avec les places restantes.
+ * Le voyageur peut réserver lui-même après un récapitulatif (menu « Réserver ») ; le conseiller consulte le catalogue.
+ */
 @Component({
   selector: 'app-offres',
   imports: [DatePipe, FormsModule, RouterLink, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatIconModule, MatInputModule,
-    MatProgressBarModule, MatSelectModule, MadPipe],
+    MatProgressBarModule, MatSelectModule, MadPipe, PhotoHeroComponent, FondDessinsComponent],
   templateUrl: './offres.html',
   styleUrl: './offres.scss',
 })
@@ -30,6 +37,8 @@ export class Offres implements OnInit {
   private service = inject(OffresService);
   private voyagesService = inject(VoyagesService);
   protected auth = inject(AuthService);
+
+  destination = input<string>(); // → ?destination=fes dans l'adresse (liens des villes du tableau de bord)
 
   protected types = Object.entries(TYPES_OFFRE) as [TypeOffre, { libelle: string; icone: string }][];
   protected typesOffre = TYPES_OFFRE;
@@ -54,7 +63,22 @@ export class Offres implements OnInit {
 
   protected nbDisponibles = computed(() => this.offres().filter((o) => o.disponible).length);
 
+  // Bandeau : photos de la destination choisie dans le formulaire
+  protected ville = signal(this.criteres.destination);
+  protected photos = computed(() => photosCarrousel([this.ville()], 8));
+  protected presentation = computed(() => [PRESENTATION_VILLES[this.ville()], OFFRE_AGENCE].filter(Boolean).join('\n')); // → la ville, puis ce que propose l'agence, à la ligne
+  protected etapes = [
+    { titre: 'Choisissez', texte: 'Le type d’offre, la destination, vos dates et le nombre de voyageurs.' },
+    { titre: 'Comparez', texte: 'Les places restantes à ces dates et le prix total pour votre groupe.' },
+    { titre: 'Réservez', texte: 'Après un récapitulatif ; la réservation apparaît dans votre voyage.' },
+  ];
+
   ngOnInit(): void {
+    const choisie = this.destination();
+    if (choisie && this.nomsDestinations[choisie] && choisie !== 'toutes') {
+      this.criteres.destination = choisie;
+      this.ville.set(choisie);
+    }
     if (!this.auth.aLeRole('voyageur')) return;
     this.voyagesService.lister().subscribe({
       next: (voyages) => this.voyages.set(voyages.filter((v) => v.date_debut >= this.aujourdhui)),
@@ -63,6 +87,7 @@ export class Offres implements OnInit {
   }
 
   protected remplirDepuis(voyage: Voyage): void {
+    this.ville.set(voyage.destination);
     this.criteres = { ...this.criteres, destination: voyage.destination, date_debut: voyage.date_debut,
       date_fin: this.criteres.type_offre === 'activite' ? voyage.date_debut : voyage.date_fin, nb_voyageurs: voyage.nb_voyageurs };
   }

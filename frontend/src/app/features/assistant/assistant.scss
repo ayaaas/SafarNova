@@ -1,56 +1,134 @@
 :host { display: block; height: 100%; }
-.assistant { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: 100%; }
+// Trois colonnes : conversations (repliables), fil de discussion, destination et raccourcis (grand écran seulement)
+.assistant { --largeur-liste: 272px; --largeur-cote: clamp(320px, 25vw, 400px);
+  display: grid; grid-template-columns: var(--largeur-liste) minmax(0, 1fr) var(--largeur-cote); height: 100%; transition: grid-template-columns .25s ease; }
+.assistant.reduite { --largeur-liste: 64px; }
 
-.liste { display: flex; flex-direction: column; gap: 12px; padding: 20px 12px; background: #fff; border-right: 1px solid var(--sn-bord); min-height: 0; }
+// Liste des conversations
+.liste { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 10px; padding: 16px 14px 20px; background: #fff; border-right: 1px solid var(--sn-bord); min-height: 0; overflow: hidden; }
+.nouvelle { width: 100%; flex: none; }
+
+// Bouton flèche pour replier ou déplier la liste, et « nouvelle conversation » en icône quand elle est repliée
+.rail { display: flex; justify-content: flex-end; }
+.replier, .nouvelle-icone { display: grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; border: 1px solid var(--sn-bord); border-radius: 50%;
+  background: #fff; color: var(--sn-gris); cursor: pointer; transition: color .15s, border-color .15s; }
+.replier:hover, .nouvelle-icone:hover { color: var(--sn-principale); border-color: var(--sn-principale); }
+.replier:focus-visible, .nouvelle-icone:focus-visible { outline: 2px solid var(--sn-accent); outline-offset: 2px; }
+.replier .mat-icon, .nouvelle-icone .mat-icon { font-size: 20px; width: 20px; height: 20px; }
+.nouvelle-icone { display: none; border-color: var(--sn-accent); color: var(--sn-accent); }
+.nouvelle-icone:hover { color: var(--sn-accent-fonce); border-color: var(--sn-accent-fonce); }
+@media (min-width: 1101px) { // → repliée : une colonne étroite avec la flèche et le bouton « + »
+  .reduite .liste { padding: 16px 0; align-items: center; }
+  .reduite .rail { flex-direction: column; gap: 10px; }
+  .reduite .nouvelle-icone { display: grid; }
+  .reduite .nouvelle, .reduite .titre-liste, .reduite .liste nav, .reduite .liste app-fond-dessins { display: none; }
+}
+.titre-liste { margin: 10px 8px 0; }
 .liste nav { overflow-y: auto; display: grid; gap: 2px; align-content: start; }
 .liste nav .muet { padding: 0 10px; }
-.conversation { display: grid; gap: 2px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.conversation:hover { background: var(--sn-sable); }
-.conversation.active { background: var(--sn-ocean-clair); color: var(--sn-ocean); }
-.conversation span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conversation { display: grid; gap: 2px; width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.conversation:hover span { color: var(--sn-principale); }
+.conversation.active { background: var(--sn-doux); box-shadow: inset 3px 0 0 var(--sn-principale); }
+.conversation span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 .conversation small { color: var(--sn-gris); }
-.conversation:focus-visible, .outils summary:focus-visible { outline: 2px solid var(--sn-ocean); outline-offset: 2px; }
+.conversation:focus-visible, .outils summary:focus-visible { outline: 2px solid var(--sn-accent); outline-offset: 2px; }
 
-.discussion { display: flex; flex-direction: column; min-height: 0; width: 100%; max-width: 860px; margin: 0 auto; padding: 20px 24px; box-sizing: border-box; }
-header { display: flex; align-items: center; gap: 8px; padding-bottom: 14px; }
+// Fil de discussion
+.discussion { display: flex; flex-direction: column; min-height: 0; width: 100%; max-width: 860px; margin: 0 auto; padding: 20px 28px; box-sizing: border-box; }
+header { display: flex; align-items: flex-end; gap: 8px 16px; flex-wrap: wrap; padding-bottom: 16px; }
+.titres { flex: 1; }
+.titres .surtitre { margin-bottom: 4px; }
+header h1 { font-size: 2rem; margin: 0; }
+.garantie { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: .82rem; color: var(--sn-gris); }
+.garantie .mat-icon { font-size: 16px; width: 16px; height: 16px; color: var(--sn-principale); }
 .bouton-liste { display: none; }
 
-.fil { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 8px 4px 16px; }
-.accueil { margin: auto; text-align: center; }
-.accueil h2 { font-size: 1.6rem; margin: 0; }
-.exemples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+.fil { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 8px 2px 16px; }
 
-.message { display: grid; gap: 10px; max-width: 88%; justify-items: start; }
-.message.moi { align-self: flex-end; }
-.message app-carte-itineraire { width: 100%; }
-.bulle { margin: 0; padding: 12px 16px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; background: #fff; border: 1px solid var(--sn-bord); border-radius: 4px 16px 16px 16px; }
-.moi .bulle { background: var(--sn-ocean); border-color: var(--sn-ocean); color: #fff; border-radius: 16px 4px 16px 16px; }
+// Accueil : destinations en photos, exemples, ce que fait l'assistant
+.accueil { display: flex; flex-direction: column; gap: 18px; }
+.exemples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.exemple { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--sn-bord); border-radius: 16px; background: #fff;
+  font: inherit; color: var(--sn-encre); text-align: left; cursor: pointer; transition: border-color .15s, transform .15s; }
+.exemple:hover { border-color: var(--sn-accent); transform: translateY(-1px); }
+.exemple .icone { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--sn-teinte); color: var(--sn-principale); }
+.exemple .icone .mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.exemple .texte { flex: 1; }
+.exemple .fleche { color: var(--sn-accent); font-size: 18px; width: 18px; height: 18px; }
+.capacites { list-style: none; margin: 4px 0 0; padding: 18px 0 0; border-top: 1px solid var(--sn-bord); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.capacites li { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--sn-gris); }
+.capacites .mat-icon { color: var(--sn-principale); margin-bottom: 4px; }
+.capacites strong { color: var(--sn-encre); font-weight: 600; }
+
+// Messages
+.message { display: flex; gap: 10px; max-width: 92%; align-items: flex-start; }
+.message.moi { align-self: flex-end; max-width: 80%; }
+.contenu { display: grid; gap: 10px; justify-items: start; min-width: 0; }
+.moi .contenu { justify-items: end; }
+.contenu app-carte-itineraire { width: 100%; }
+.avatar { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--sn-principale); color: #fff; }
+.avatar .mat-icon { font-size: 16px; width: 16px; height: 16px; }
+.bulle { margin: 0; padding: 12px 16px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; background: var(--sn-doux);
+  border-radius: 18px 18px 18px 6px; }
+.moi .bulle { background: var(--sn-principale); color: #fff; border-radius: 18px 18px 6px 18px; }
 .sources { display: flex; flex-wrap: wrap; gap: 6px; }
 
-.outils { font-size: .875rem; }
+.outils { font-size: .85rem; }
 .outils summary { cursor: pointer; color: var(--sn-gris); }
-.outils ul { list-style: none; margin: 8px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--sn-bord); display: grid; gap: 8px; }
+.outils summary:hover { color: var(--sn-accent); text-decoration: underline; text-underline-offset: 3px; }
+.outils ul { list-style: none; margin: 8px 0 0; padding: 0 0 0 12px; border-left: 1px solid var(--sn-bord); display: grid; gap: 8px; }
 .outils li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .outils li .muet { flex-basis: 100%; overflow-wrap: anywhere; }
 
-.attente { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--sn-gris); }
-.confirmation { border: 2px solid var(--sn-terre); border-radius: var(--sn-rayon); background: var(--sn-terre-clair); padding: 16px; }
-.confirmation p { margin: 0 0 12px; line-height: 1.5; }
+// Réponse en cours : trois points qui pulsent
+.attente { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--sn-gris); font-size: .9rem; }
+.points { display: inline-flex; gap: 4px; padding: 10px 14px; background: var(--sn-doux); border-radius: 18px 18px 18px 6px; }
+.points i { width: 6px; height: 6px; border-radius: 50%; background: var(--sn-gris); animation: pulse 1.2s infinite ease-in-out; }
+.points i:nth-child(2) { animation-delay: .15s; }
+.points i:nth-child(3) { animation-delay: .3s; }
+@keyframes pulse { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+// Carte de confirmation
+.confirmation { border: 1px solid var(--sn-principale); border-radius: var(--sn-rayon); background: #fff; padding: 20px 22px; margin-left: 40px; }
+.confirmation .surtitre { display: flex; align-items: center; gap: 6px; }
+.confirmation .surtitre .mat-icon { font-size: 16px; width: 16px; height: 16px; }
+.confirmation p { margin: 0 0 16px; font-family: var(--sn-serif); font-size: 1.2rem; line-height: 1.4; }
 .boutons { display: flex; gap: 10px; flex-wrap: wrap; }
 .erreur-page { margin: 0 0 12px; }
 
-.saisie { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--sn-bord); border-radius: var(--sn-rayon); padding: 10px 12px; }
-.saisie:focus-within { border-color: var(--sn-ocean); box-shadow: 0 0 0 1px var(--sn-ocean); }
-.saisie textarea { flex: 1; min-width: 0; border: 0; outline: 0; resize: none; font: inherit; line-height: 1.45; color: inherit; background: none; }
+// Saisie
+.saisie { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--sn-bord); border-radius: 28px; padding: 8px 8px 8px 20px;
+  box-shadow: 0 6px 20px rgba(58, 30, 19, .06); }
+.saisie:focus-within { border-color: var(--sn-accent); }
+.saisie textarea { flex: 1; min-width: 0; border: 0; outline: 0; resize: none; font: inherit; line-height: 1.45; color: inherit; background: none; max-height: 140px; field-sizing: content; }
 
+// Colonne de droite : la photo prend la hauteur qui reste, les raccourcis dessous (pas de barre de défilement)
+.cote { display: flex; flex-direction: column; gap: 18px; padding: 20px 24px 20px 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.cote app-photo-hero { flex: 1 1 0; min-height: 190px; }
+.raccourcis { flex: none; list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.raccourcis li { display: flex; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--sn-bord); }
+.raccourcis li:last-child { border-bottom: 0; }
+.raccourcis .mat-icon { flex: none; color: var(--sn-principale); }
+.raccourcis div { display: flex; flex-direction: column; gap: 3px; font-size: .85rem; color: var(--sn-gris); }
+.raccourcis strong { color: var(--sn-encre); font-weight: 600; }
+.raccourcis .lien { margin-top: 2px; font-weight: 500; }
+
+@media (max-width: 1280px) {
+  .assistant { grid-template-columns: var(--largeur-liste) minmax(0, 1fr); }
+  .cote { display: none; }
+}
 @media (max-width: 1100px) {
-  .assistant { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .assistant, .assistant.reduite { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .liste { display: none; }
+  .rail { display: none; }
   .discussion { grid-row: 2; }
   .liste.ouverte { display: flex; max-height: 45vh; border-right: 0; border-bottom: 1px solid var(--sn-bord); }
-  .bouton-liste { display: inline-block; }
+  .bouton-liste { display: inline-flex; }
 }
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   .discussion { padding: 12px; }
-  .message { max-width: 96%; }
+  .message, .message.moi { max-width: 100%; }
+  .exemples, .capacites { grid-template-columns: 1fr; }
+  .garantie { display: none; }
+  .confirmation { margin-left: 0; }
 }

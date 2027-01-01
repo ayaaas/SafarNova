@@ -4,7 +4,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
-import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
@@ -12,13 +11,17 @@ import { Itineraire, JourItineraire, Voyage } from '../../core/modeles';
 import { VoyagesService } from '../../services/voyages.service';
 import { DESTINATIONS, statut, TYPES_OFFRE } from '../../shared/libelles';
 import { MadPipe } from '../../shared/mad.pipe';
+import { GaleriePhotosComponent } from '../../shared/galerie-photos';
+import { FondDessinsComponent } from '../../shared/fond-dessins';
+import { PhotoHeroComponent } from '../../shared/photo-hero';
+import { Photo, photoJour, photosCarrousel, photosGalerie, urlPhoto } from '../../shared/photos';
 import { SourceComponent } from '../../shared/source';
 import { joursAvant } from '../tableau-de-bord/tableau-de-bord';
 
 /** Dossier de voyage : itinéraire jour par jour avec ses sources, réservations et budget. */
 @Component({
   selector: 'app-dossier-voyage',
-  imports: [RouterLink, DatePipe, MatTabsModule, MatTableModule, MatIconModule, MatButtonModule, MatProgressBarModule, MatTooltipModule, MadPipe, SourceComponent],
+  imports: [RouterLink, DatePipe, MatTableModule, MatIconModule, MatButtonModule, MatProgressBarModule, MatTooltipModule, MadPipe, SourceComponent, PhotoHeroComponent, GaleriePhotosComponent, FondDessinsComponent],
   templateUrl: './dossier-voyage.html',
   styleUrl: './dossier-voyage.scss',
 })
@@ -57,9 +60,39 @@ export class DossierVoyage {
   );
   protected avertissements = computed(() => [...new Set(this.itineraires().flatMap((it) => it.avertissements))]);
   protected departDans = computed(() => (this.voyage() ? joursAvant(this.voyage()!.date_debut) : 0));
+  protected partBudget = computed(() => {
+    const v = this.voyage();
+    return v?.budget_mad ? Math.min(100, (v.cout_total_mad / v.budget_mad) * 100) : 0;
+  });
+  protected reservationsActives = computed(() => (this.voyage()?.reservations ?? []).filter((r) => r.statut !== 'annulee').length);
+  /** « Fès · Chefchaouen » : les villes de l'itinéraire, sinon la destination du voyage. */
+  protected villes = computed(() => {
+    const v = this.voyage();
+    const ids = this.itineraires().length ? this.itineraires().map((it) => it.destination) : v ? [v.destination] : [];
+    return [...new Set(ids)].map((id) => this.destinations[id] ?? id).join(' · ');
+  });
+
+  // Photos : le bandeau fait défiler les villes du voyage (légendées) ; chaque jour montre un lieu cité ce jour-là,
+  // sinon une vue générale de la ville ; la galerie du bas montre les villes du voyage.
+  protected idsVilles = computed(() => {
+    const v = this.voyage();
+    const ids = this.itineraires().length ? this.itineraires().map((it) => it.destination) : v ? [v.destination] : [];
+    return [...new Set(ids)];
+  });
+  protected photosBandeau = computed(() => photosCarrousel(this.idsVilles(), 10));
+  protected photosGalerie = computed(() => photosGalerie(this.idsVilles(), 16, 3)); // → ne commence pas par la photo du bandeau
+  protected photosJours = computed(() => {
+    const dejaVues = new Set<string>();
+    return this.itineraires().map((it) => it.jours.map((j) => photoJour(it.destination, j.etapes.map((e) => e.passage_id), dejaVues)));
+  });
+  protected urlPhoto = urlPhoto;
 
   constructor() {
     effect(() => this.charger(Number(this.id()))); // → recharge si l'URL change d'identifiant
+  }
+
+  protected photoDuJour(itineraire: number, jour: number): Photo | null {
+    return this.photosJours()[itineraire]?.[jour] ?? null;
   }
 
   protected coutJour(jour: JourItineraire): number {

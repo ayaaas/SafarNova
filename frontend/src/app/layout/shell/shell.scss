@@ -1,18 +1,37 @@
-:host { display: flex; flex-direction: column; height: 100vh; }
-.barre { background: #fff; border-bottom: 1px solid var(--sn-bord); gap: 12px; position: relative; z-index: 2; }
-.marque { display: flex; align-items: center; gap: 10px; font-family: Fraunces, Georgia, serif; font-size: 1.35rem;
-  font-weight: 600; color: var(--sn-encre); text-decoration: none; }
-.logo { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
-  background: linear-gradient(135deg, var(--sn-ocean), #138a8f); color: #fff; }
+:host { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+// La barre reste en haut ; seul le contenu défile (l'assistant occupe toute la hauteur restante)
+.conteneur { flex: 1; min-height: 0; background: #fff; }
+
+// Barre du haut : nom de l'application, navigation, menu du profil
+.barre { flex: none; display: flex; align-items: center; gap: 8px; height: 72px; padding: 0 32px;
+  background: #fff; border-bottom: 1px solid var(--sn-bord); }
+.marque { font-family: var(--sn-serif); font-size: 1.55rem; font-weight: 400; letter-spacing: -0.02em; color: var(--sn-encre);
+  text-decoration: none; margin-right: 28px; }
+.navigation { display: flex; gap: 4px; align-items: center; }
+.navigation a { position: relative; padding: 8px 14px; border-radius: 999px; color: var(--sn-gris); text-decoration: none;
+  font-weight: 500; font-size: .92rem; transition: color .15s; }
+.navigation a:hover { color: var(--sn-principale); }
+.navigation a.actif { color: var(--sn-encre); }
+.navigation a.actif::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px; background: var(--sn-principale); }
 .espace { flex: 1; }
-.profil { display: flex; align-items: center; gap: 10px; }
-.avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-  background: var(--sn-terre-clair); color: var(--sn-terre); font-size: .85rem; font-weight: 600; }
-.identite { display: flex; flex-direction: column; line-height: 1.15; font-size: .9rem; }
-.identite small { color: var(--sn-gris); font-size: .75rem; }
-.conteneur { flex: 1; background: var(--sn-sable); }
-.menu { width: 236px; border-right: 1px solid var(--sn-bord); background: #fff; padding-top: 8px; }
-.menu a.actif { background: var(--sn-ocean-clair); --mat-list-list-item-label-text-color: var(--sn-ocean);
-  --mat-list-list-item-leading-icon-color: var(--sn-ocean); }
-.menu a { border-radius: 0 999px 999px 0; margin-right: 12px; }
-@media (max-width: 860px) { .identite { display: none; } }
+
+.profil { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 4px; border: 1px solid var(--sn-bord); border-radius: 999px;
+  background: #fff; cursor: pointer; font: inherit; color: var(--sn-encre); transition: border-color .15s; }
+.profil:hover, .profil[aria-expanded='true'] { border-color: var(--sn-accent); }
+.profil .mat-icon { font-size: 20px; width: 20px; height: 20px; color: var(--sn-gris); }
+.avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--sn-principale); color: #fff;
+  font-size: .78rem; font-weight: 600; letter-spacing: .02em; }
+.nom { font-weight: 500; font-size: .9rem; }
+
+
+// Tiroir (petit écran)
+.tiroir { width: 280px; padding: 8px 12px; }
+.tete-tiroir { display: flex; align-items: center; justify-content: space-between; padding: 12px 4px 12px 12px; }
+.tiroir a.actif { --mat-list-list-item-label-text-color: var(--sn-fonce); --mat-list-list-item-leading-icon-color: var(--sn-principale);
+  background: var(--sn-doux); }
+.tiroir a { border-radius: 999px; }
+
+@media (max-width: 900px) {
+  .barre { padding: 0 12px; height: 64px; }
+  .marque { margin-right: 0; }
+}

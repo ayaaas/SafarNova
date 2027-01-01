@@ -1,26 +1,44 @@
 <section class="itineraire" aria-label="Itinéraire proposé">
-  <h2><mat-icon>route</mat-icon> {{ destinations[itineraire().destination] ?? itineraire().destination }}, {{ itineraire().jours.length }} jour(s)</h2>
-  @for (avertissement of itineraire().avertissements; track $index) {
-    <p class="avertissement"><mat-icon>info</mat-icon> {{ avertissement }}</p>
-  }
-  <ol class="jours">
-    @for (jour of itineraire().jours; track jour.jour) {
-      <li>
-        <h3>Jour {{ jour.jour }}</h3>
-        <ul class="etapes">
-          @for (etape of jour.etapes; track $index) {
-            <li>
-              <strong>{{ etape.lieu }}</strong>
-              <span class="muet">
-                {{ etape.activite }}, {{ etape.duree }}@if (etape.cout_estime_mad !== null && etape.cout_estime_mad !== undefined) {, {{ etape.cout_estime_mad === 0 ? 'gratuit' : 'environ ' + (etape.cout_estime_mad | mad) }}}
-              </span>
-              <app-source [source]="etape.source" [passageId]="etape.passage_id" />
-            </li>
-          }
-        </ul>
-      </li>
+  <header class="tete">
+    @if (photoTete(); as ph) {
+      <img [src]="urlPhoto(ph, true)" [alt]="ph.alt" />
     }
-  </ol>
+    <div class="titre">
+      <span class="surtitre">Itinéraire proposé</span>
+      <h2>{{ destinations[itineraire().destination] ?? itineraire().destination }}, <em>{{ itineraire().jours.length }} jour{{ itineraire().jours.length > 1 ? 's' : '' }}</em></h2>
+    </div>
+  </header>
+  <div class="corps">
+    <p class="muet intro">Chaque étape vient d'un guide de l'agence, cité avec sa page.</p>
+    @for (avertissement of itineraire().avertissements; track $index) {
+      <p class="avertissement"><mat-icon>info</mat-icon> {{ avertissement }}</p>
+    }
+    <ol class="jours">
+      @for (jour of itineraire().jours; track jour.jour; let j = $index) {
+        <li class="jour">
+          @if (photosJours()[j]; as ph) {
+            <img class="vignette" [src]="urlPhoto(ph)" [alt]="ph.alt" loading="lazy" />
+          }
+          <div class="contenu-jour">
+            <span class="surtitre">Jour {{ jour.jour }}</span>
+            <ol class="etapes">
+              @for (etape of jour.etapes; track $index; let e = $index) {
+                <li>
+                  <span class="ordre">{{ e + 1 }}</span>
+                  <div>
+                    <strong>{{ etape.lieu }}</strong>
+                    <span class="muet">
+                      {{ etape.activite }}, {{ etape.duree }}@if (etape.cout_estime_mad !== null && etape.cout_estime_mad !== undefined) {, {{ etape.cout_estime_mad === 0 ? 'gratuit' : 'environ ' + (etape.cout_estime_mad | mad) }}}
+                    </span>
+                    <app-source [source]="etape.source" [passageId]="etape.passage_id" />
+                  </div>
+                </li>
+              }
+            </ol>
+          </div>
+        </li>
+      }
+    </ol>
 
   @if (voyages().length) {
     <div class="enregistrer">
@@ -43,4 +61,5 @@
     </div>
     @if (erreur()) { <p class="erreur-page">{{ erreur() }}</p> }
   }
+  </div>
 </section>
