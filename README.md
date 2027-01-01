@@ -42,7 +42,8 @@ Répartition détaillée et contrats communs : [docs/PLAN_TRAVAIL.md](docs/PLAN_
 | B : base de données, règles métier, jeu de démonstration | fait |
 | B : serveur MCP et API voyages, offres, réservations | fait |
 | B : agent LangGraph, confirmation, chat et journal | fait |
-| Écrans Angular (A et B) | à faire |
+| A : socle Angular, connexion, voyages et écrans d'administration | fait |
+| B : écrans assistant, offres, préférences et espace conseiller | fait |
 | Intégration : vrai RAG et connexion JWT activés par défaut | à faire |
 
 ## Architecture
@@ -85,12 +86,12 @@ cd SafarNova
 python3 -m venv .venv
 source .venv/bin/activate          # Windows (PowerShell) : .venv\Scripts\Activate.ps1
 pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt "mcp<2"
+pip install -r requirements.txt
 cp .env.example .env               # Windows (PowerShell) : Copy-Item .env.example .env
 ```
 
 - La ligne `torch` est facultative : elle évite de télécharger plusieurs Go prévus pour les cartes graphiques.
-- `"mcp<2"` est obligatoire : la version 2 du SDK a supprimé FastMCP.
+- `mcp` est limité à la version 1 (`mcp<2`) : la version 2 du SDK a supprimé FastMCP.
 - `.env.example` doit être **copié**, pas renommé : il reste dans le dépôt, alors que `.env` n'est jamais envoyé.
 
 ### Configuration (`.env`)
@@ -267,6 +268,19 @@ message ──► modèle ──► outils ──► modèle ──► réponse
   base. Elle survit à un redémarrage.
 - **Pannes :** sans serveur MCP, l'agent répond encore sur les guides et signale que les réservations sont
   indisponibles. Après une limite gratuite (erreur 429), il réessaie deux fois.
+
+### Écrans Angular de la partie B
+
+| Écran | Adresse | Rôle | Contenu |
+|---|---|---|---|
+| Assistant | `/assistant` | voyageur | Conversations, sources, outils utilisés, itinéraire à enregistrer, boutons Confirmer et Refuser |
+| Offres | `/offres` | voyageur, conseiller | Recherche avec places restantes ; réservation après un récapitulatif (voyageur) |
+| Préférences | `/preferences` | voyageur | Centres d'intérêt, rythme, mobilité, groupe et budget |
+| Espace conseiller | `/conseiller` | conseiller | Dossiers à suivre, tarifs, capacités, mise en vente et nouvelles offres |
+
+- Un dossier est « à suivre » s'il part dans 7 jours ou moins, n'a aucune réservation ou atteint 90 % de son budget.
+- L'adresse garde la conversation ouverte (`/assistant?conversation=4`) : elle est relue après un rechargement.
+- Le raisonnement interne du modèle n'est jamais affiché.
 
 ## Routes de l'API
 
