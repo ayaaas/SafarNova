@@ -1,14 +1,10 @@
 """Tests du serveur MCP avec un vrai client MCP en HTTP, sur une base en mémoire."""
 import asyncio
 import json
-import socket
-import threading
-import time
 from datetime import date, timedelta
 
 import httpx
 import pytest
-import uvicorn
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from sqlalchemy import create_engine
@@ -28,23 +24,9 @@ def dans(jours: int) -> str:
     return (date.today() + timedelta(days=jours)).isoformat()
 
 
-@pytest.fixture(scope="module")
-def url():
-    """Démarre le serveur une seule fois, sur un port libre."""
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    serveur = uvicorn.Server(uvicorn.Config(server.mcp.streamable_http_app(), host="127.0.0.1", port=port,
-                                            log_level="warning"))
-    fil = threading.Thread(target=serveur.run, daemon=True)
-    fil.start()
-    limite = time.time() + 15
-    while not serveur.started:
-        assert fil.is_alive() and time.time() < limite, "Le serveur MCP ne démarre pas"
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}/mcp"
-    serveur.should_exit = True
-    fil.join(timeout=5)
+@pytest.fixture
+def url(url_mcp):
+    return url_mcp
 
 
 @pytest.fixture(autouse=True)
