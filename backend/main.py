@@ -3,6 +3,7 @@ import pkgutil                                                 # → liste les f
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware             # → autorise le frontend Angular
 from backend import routers
+from backend.core.erreurs import installer_gestion_erreurs        # → même format JSON pour toutes les erreurs
 from db.init_db import creer_tables
 
 app = FastAPI(title="Safarnova API", version="1.0")           # → Swagger automatique sur /docs
@@ -14,6 +15,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+installer_gestion_erreurs(app)                                 # → erreurs HTTP, validation, métier et inattendues
 creer_tables()                                                 # → crée les tables au démarrage
 
 for module in pkgutil.iter_modules(routers.__path__):          # → branche tous les routeurs automatiquement
