@@ -1,67 +1,232 @@
 @use '@angular/material' as mat;
 
-// Thème Material 3 de l'application : océan (primaire) et terre cuite (tertiaire).
+// Palette Safarnova (méthode des quatre couleurs, à partir de la terre cuite des photos) :
+// - principale, terre cuite : surtitres, icônes, éléments sélectionnés, barres de budget ;
+// - accent, bleu atlantique : uniquement ce qui se clique (boutons, liens) ;
+// - clair, argile pâle : étiquettes, filets et dessins de fond ; foncé, brun : titres et texte.
+// Polices et icônes installées avec npm (angular.json) : l'application fonctionne sans Internet.
+
 html {
   color-scheme: light;
   @include mat.theme((
-    color: (primary: mat.$cyan-palette, tertiary: mat.$orange-palette),
+    color: (theme-type: light, primary: mat.$azure-palette),
     typography: (plain-family: 'Inter, Roboto, sans-serif', brand-family: 'Fraunces, Georgia, serif'),
     density: 0,
   ));
 
-  // Couleurs propres à Safarnova, utilisées par tous les écrans (A et B).
-  --sn-ocean: #0b5d66;
-  --sn-ocean-clair: #e3f1f2;
-  --sn-terre: #b8572f;
-  --sn-terre-clair: #fbeee6;
-  --sn-sable: #f7f3ee;
-  --sn-encre: #1d2a2f;
-  --sn-gris: #5f6b70;
-  --sn-bord: #e3ddd5;
-  --sn-succes: #2e7d4f;
-  --sn-succes-clair: #e5f3ea;
-  --sn-alerte: #9a6400;
-  --sn-alerte-clair: #fdf3dc;
-  --sn-erreur: #b3261e;
-  --sn-erreur-clair: #fbe9e7;
-  --sn-rayon: 14px;
+  // Palette
+  --sn-principale: #984f33; // → terre cuite
+  --sn-principale-fonce: #80432b; // → terre cuite au survol
+  --sn-accent: #1e679e; // → bleu atlantique, seulement pour ce qui se clique
+  --sn-accent-fonce: #185380; // → bleu au survol
+  --sn-clair: #cfa99a; // → argile pâle : étiquettes, dessins de fond
+  --sn-bleu-clair: #8fb3cf; // → bleu pâle : dessins de fond
+  --sn-fonce: #3a1e13; // → brun profond : titres et texte
+
+  // Jetons utilisés par tous les écrans (A et B)
+  --sn-encre: var(--sn-fonce); // → texte
+  --sn-gris: #75665f; // → texte secondaire (gris chaud)
+  --sn-bord: #ece2dd; // → bordures fines
+  --sn-doux: #f8f2ef; // → surfaces discrètes (encarts, survol)
+  --sn-teinte: #f3e7e2; // → étiquettes, puces non sélectionnées
+  --sn-fond: #ffffff;
+  --sn-rayon: 18px; // → cartes et photos
+  --sn-rayon-petit: 12px; // → champs, encarts
+  --sn-serif: Fraunces, Georgia, serif;
+  // Statuts : couleurs propres, pour se lire d'un coup d'œil
+  --sn-succes: #2f6b45;
+  --sn-succes-clair: #e9f2ec;
+  --sn-alerte: #8a5a00;
+  --sn-alerte-clair: #fbf2dc;
+  --sn-erreur: #a3271f;
+  --sn-erreur-clair: #fbeae8;
+  // Anciens noms gardés pour les écrans existants
+  --sn-ocean: var(--sn-principale);
+  --sn-ocean-clair: var(--sn-doux);
+  --sn-terre: var(--sn-principale);
+  --sn-terre-clair: var(--sn-doux);
+  --sn-sable: var(--sn-fond);
+
+  // Thème Material : le bleu pour les commandes (focus, cases, interrupteurs), la terre cuite pour la sélection
+  --mat-sys-primary: var(--sn-accent);
+  --mat-sys-hover-state-layer-opacity: 0; // → pas de fond qui apparaît au survol : c'est la couleur du texte qui change
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #f3e7e2;
+  --mat-sys-on-primary-container: #3a1e13;
+  --mat-sys-secondary: #75665f;
+  --mat-sys-secondary-container: #984f33; // → puces et boutons bascule sélectionnés : terre cuite
+  --mat-sys-on-secondary-container: #ffffff;
+  --mat-sys-tertiary: #984f33;
+  --mat-sys-surface: #ffffff;
+  --mat-sys-background: #ffffff;
+  --mat-sys-surface-container-lowest: #ffffff;
+  --mat-sys-surface-container-low: #fcf8f6;
+  --mat-sys-surface-container: #f8f2ef;
+  --mat-sys-surface-container-high: #f3e7e2;
+  --mat-sys-surface-container-highest: #ece2dd;
+  --mat-sys-surface-variant: #f3e7e2;
+  --mat-sys-on-surface: #3a1e13;
+  --mat-sys-on-surface-variant: #75665f;
+  --mat-sys-outline: #d8c7bf;
+  --mat-sys-outline-variant: #ece2dd;
+
+  // Composants Material : boutons en pilule (bleus s'ils sont pleins), champs arrondis
+  @include mat.button-overrides((
+    filled-container-color: var(--sn-accent),
+    filled-label-text-color: #ffffff,
+    filled-container-shape: 999px,
+    filled-container-height: 44px,
+    filled-horizontal-padding: 22px,
+    outlined-container-shape: 999px,
+    outlined-container-height: 44px,
+    outlined-horizontal-padding: 20px,
+    outlined-outline-color: #d8c7bf,
+    outlined-label-text-color: var(--sn-accent),
+    text-container-shape: 999px,
+    text-label-text-color: var(--sn-accent),
+    tonal-container-shape: 999px,
+    protected-container-shape: 999px,
+  ));
+  @include mat.icon-button-overrides((
+    icon-color: #3a1e13,
+  ));
+  @include mat.form-field-overrides((
+    outlined-container-shape: 12px,
+    outlined-outline-color: #dccbc3,
+    outlined-hover-outline-color: #3a1e13,
+    outlined-focus-outline-color: var(--sn-accent),
+    outlined-focus-label-text-color: var(--sn-accent),
+    outlined-caret-color: var(--sn-accent),
+  ));
+  @include mat.button-toggle-overrides((
+    shape: 999px,
+    height: 40px,
+    divider-color: #ece2dd,
+    selected-state-background-color: #984f33,
+    selected-state-text-color: #ffffff,
+  ));
+  @include mat.chips-overrides((
+    container-shape-radius: 999px,
+    outline-color: #dccbc3,
+    label-text-color: #3a1e13,
+  ));
+  @include mat.tabs-overrides((
+    active-indicator-color: #984f33,
+    active-focus-indicator-color: #984f33,
+    active-hover-indicator-color: #984f33,
+    active-label-text-color: #3a1e13,
+    active-focus-label-text-color: #3a1e13,
+    active-hover-label-text-color: #3a1e13,
+    inactive-label-text-color: #75665f,
+    inactive-hover-label-text-color: #984f33,
+    divider-color: #ece2dd,
+  ));
+  @include mat.progress-bar-overrides((
+    active-indicator-color: #984f33,
+    track-color: #f3e7e2,
+  ));
+  @include mat.table-overrides((
+    background-color: #ffffff,
+    header-headline-color: #75665f,
+    row-item-outline-color: #f3ebe7,
+    header-container-height: 48px,
+    row-item-container-height: 56px,
+  ));
+  @include mat.menu-overrides((
+    container-shape: 14px,
+    container-color: #ffffff,
+  ));
+  @include mat.select-overrides((
+    panel-background-color: #ffffff,
+  ));
+  @include mat.sidenav-overrides((
+    container-shape: 0,
+  ));
 }
 
 html, body { height: 100%; }
 body {
   margin: 0;
   font-family: Inter, Roboto, sans-serif;
-  background: var(--sn-sable);
+  font-size: 15px;
+  background: var(--sn-fond);
   color: var(--sn-encre);
+  -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 600; letter-spacing: -0.01em; }
-h1 { font-size: 1.9rem; margin: 0 0 4px; }
-h2 { font-size: 1.3rem; margin: 0 0 12px; }
+// Titres éditoriaux en serif, texte courant en Inter
+h1, h2 { font-family: var(--sn-serif); font-weight: 400; letter-spacing: -0.02em; }
+h1 { font-size: clamp(2rem, 3.4vw, 2.75rem); line-height: 1.08; margin: 0 0 8px; }
+h2 { font-size: 1.5rem; line-height: 1.2; margin: 0 0 12px; }
+h3 { font-family: Inter, Roboto, sans-serif; font-size: 1rem; font-weight: 600; margin: 0 0 8px; }
+h1 em, h2 em { font-style: italic; } // → un mot en italique pour l'accent éditorial
 
-// Polices et icônes installées avec npm (angular.json) : l'application fonctionne sans Internet.
+a { color: inherit; }
+.lien { color: var(--sn-accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.lien:hover { text-decoration-thickness: 2px; }
 
 // Mise en page commune des écrans
-.page { max-width: 1180px; margin: 0 auto; padding: 28px 24px 48px; }
-.entete-page { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
-.sous-titre { color: var(--sn-gris); margin: 0; }
-.carte { background: #fff; border: 1px solid var(--sn-bord); border-radius: var(--sn-rayon); padding: 20px; }
+.page { max-width: 1240px; margin: 0 auto; padding: 32px 32px 104px; } // → le bas reste libre pour le bouton de l'assistant
+@media (max-width: 700px) { .page { padding: 24px 18px 96px; } }
+.entete-page { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+.surtitre { display: block; margin-bottom: 8px; font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--sn-principale); }
+.sous-titre { color: var(--sn-gris); margin: 0; max-width: 46rem; line-height: 1.55; }
+.carte { background: #fff; border: 1px solid var(--sn-bord); border-radius: var(--sn-rayon); padding: 24px; }
 .grille-filtres { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-.vide { text-align: center; color: var(--sn-gris); padding: 48px 16px; }
-.vide .mat-icon { font-size: 44px; width: 44px; height: 44px; color: var(--sn-ocean); opacity: .6; }
-.erreur-page { background: var(--sn-erreur-clair); color: var(--sn-erreur); border-radius: 10px; padding: 12px 16px; display: flex; gap: 8px; align-items: center; }
+.vide { text-align: center; color: var(--sn-gris); padding: 56px 16px; }
+.vide .mat-icon { font-size: 40px; width: 40px; height: 40px; color: var(--sn-principale); opacity: .6; }
+.erreur-page { background: var(--sn-erreur-clair); color: var(--sn-erreur); border-radius: var(--sn-rayon-petit); padding: 12px 16px; display: flex; gap: 8px; align-items: center; }
 .muet { color: var(--sn-gris); font-size: .875rem; }
 .code { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; color: var(--sn-gris); }
+.chiffre { font-family: var(--sn-serif); font-size: 1.6rem; line-height: 1.1; font-variant-numeric: lining-nums; }
+
+// Chiffres clés : une ligne de colonnes séparées par des filets (tableau de bord, documents, journal)
+.chiffres-cles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); border-top: 1px solid var(--sn-bord);
+  border-bottom: 1px solid var(--sn-bord); margin-bottom: 32px; }
+.chiffres-cles > div { display: flex; flex-direction: column; gap: 4px; padding: 18px 24px; min-width: 0; border-left: 1px solid var(--sn-bord); }
+.chiffres-cles > div:first-child { border-left: 0; padding-left: 0; }
+.chiffres-cles small, .chiffres-cles > div > span:last-child:not(.muet) { color: var(--sn-gris); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 700px) {
+  .chiffres-cles { grid-template-columns: 1fr 1fr; }
+  .chiffres-cles > div:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .chiffres-cles > div:nth-child(n + 3) { border-top: 1px solid var(--sn-bord); }
+}
 
 // Pastilles de statut (réservations, documents, journal)
-.pastille { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.pastille { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 500; white-space: nowrap; }
+.pastille .mat-icon { font-size: 14px; width: 14px; height: 14px; }
 .pastille.succes { background: var(--sn-succes-clair); color: var(--sn-succes); }
 .pastille.alerte { background: var(--sn-alerte-clair); color: var(--sn-alerte); }
 .pastille.erreur { background: var(--sn-erreur-clair); color: var(--sn-erreur); }
-.pastille.neutre { background: #eef0f1; color: var(--sn-gris); }
-.pastille.info { background: var(--sn-ocean-clair); color: var(--sn-ocean); }
+.pastille.neutre { background: var(--sn-doux); color: var(--sn-gris); }
+.pastille.info { background: var(--sn-teinte); color: var(--sn-fonce); }
 
-// Tableaux Material : fond blanc et lignes plus aérées
-table.mat-mdc-table { background: #fff; }
+// Puces posées sur une photo (bandeaux, cartes)
+.puce-photo { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: .82rem; font-weight: 500;
+  color: #fff; background: rgba(58, 30, 19, .4); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.puce-photo .mat-icon { font-size: 16px; width: 16px; height: 16px; }
+
+// Tableaux Material : fond blanc, bordure fine, en-têtes discrets
 .tableau { border: 1px solid var(--sn-bord); border-radius: var(--sn-rayon); overflow: auto; background: #fff; }
-.mat-mdc-header-cell { font-weight: 600; color: var(--sn-gris); }
+.mat-mdc-header-cell { font-weight: 500; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
+
+// Boutons Material : texte un peu plus affirmé, icônes alignées
+.mat-mdc-button-base { font-weight: 500; letter-spacing: 0; }
+.mat-mdc-unelevated-button:not(:disabled):hover { background: var(--sn-accent-fonce); }
+// Survol : le texte change de couleur, sans fond derrière
+.mat-mdc-button:not(:disabled):hover, .mat-mdc-outlined-button:not(:disabled):hover { --mat-button-text-label-text-color: var(--sn-accent-fonce);
+  --mat-button-outlined-label-text-color: var(--sn-accent-fonce); --mat-button-outlined-outline-color: var(--sn-accent); }
+.mat-mdc-icon-button:not(:disabled):hover { --mat-icon-button-icon-color: var(--sn-principale); }
+.mat-mdc-menu-item:not([disabled]):hover, .mat-mdc-menu-item.cdk-keyboard-focused { --mat-menu-item-label-text-color: var(--sn-principale);
+  --mat-menu-item-icon-color: var(--sn-principale); }
+.mat-mdc-option:not(.mdc-list-item--disabled):hover, .mat-mdc-option.mat-mdc-option-active { color: var(--sn-principale); }
+.mat-mdc-list-item.mdc-list-item--with-leading-icon:hover { --mat-list-list-item-label-text-color: var(--sn-principale);
+  --mat-list-list-item-leading-icon-color: var(--sn-principale); }
+.mat-button-toggle:not(.mat-button-toggle-checked):not(.mat-button-toggle-disabled):hover { color: var(--sn-principale); }
+.mat-mdc-standard-chip { --mat-chip-label-text-weight: 500; }
+
+// Fenêtre du menu de profil (barre du haut)
+.menu-profil { min-width: 240px !important; }
+.menu-profil .identite { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px 14px; font-size: .85rem; color: var(--sn-gris); cursor: default; }
+.menu-profil .identite strong { font-family: var(--sn-serif); font-weight: 400; font-size: 1.2rem; color: var(--sn-encre); }
+.menu-profil .identite .email { font-size: .8rem; }
