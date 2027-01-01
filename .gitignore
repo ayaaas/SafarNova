@@ -11,3 +11,6 @@ frontend/dist/
 frontend/.angular/
 .vscode/
 .idea/
+# Photos originales (lourdes) : seules leurs copies web (frontend/public/images/photos) et les crédits sont versionnés
+docs/images/*
+!docs/images/credits.md
