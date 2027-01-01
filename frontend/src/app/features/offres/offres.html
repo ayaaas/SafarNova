@@ -1,10 +1,22 @@
+<app-fond-dessins variante="offres" />
 <div class="page">
-  <header class="entete-page">
-    <div>
-      <h1>Offres</h1>
-      <p class="sous-titre">Hébergements, transports et activités de l'agence, avec les places restantes à vos dates.</p>
-    </div>
-  </header>
+  @if (auth.aLeRole('voyageur')) {
+    <app-photo-hero [photos]="photos()" surtitre="Hébergements, transports et activités" titre="Réserver à"
+                    [accent]="nomsDestinations[ville()] ?? ville()" [sousTitre]="presentation()" />
+    <ol class="etapes">
+      @for (e of etapes; track e.titre; let i = $index) {
+        <li><span class="numero">0{{ i + 1 }}</span><div><strong>{{ e.titre }}</strong><span>{{ e.texte }}</span></div></li>
+      }
+      <li class="assistant">
+        <mat-icon>auto_awesome</mat-icon>
+        <div><strong>Ou laissez faire l'assistant</strong><span>Il cherche les offres compatibles avec votre itinéraire et votre budget.</span>
+          <a class="lien" routerLink="/assistant">Ouvrir l'assistant</a></div>
+      </li>
+    </ol>
+  } @else {
+    <app-photo-hero [compact]="true" [photos]="photos()" surtitre="Catalogue de l'agence" titre="Offres à"
+                    [accent]="nomsDestinations[ville()] ?? ville()" sousTitre="Hébergements, transports et activités, avec les places restantes aux dates choisies." />
+  }
 
   <form class="carte recherche" #formulaire="ngForm" (ngSubmit)="rechercher()">
     @if (voyages().length) {
@@ -22,7 +34,7 @@
     <div class="champs">
       <mat-form-field appearance="outline">
         <mat-label>Destination</mat-label>
-        <mat-select name="destination" [(ngModel)]="criteres.destination">
+        <mat-select name="destination" [(ngModel)]="criteres.destination" (ngModelChange)="ville.set($event)">
           @for (d of destinations; track d[0]) { <mat-option [value]="d[0]">{{ d[1] }}</mat-option> }
         </mat-select>
       </mat-form-field>
@@ -68,7 +80,7 @@
     <ul class="resultats">
       @for (o of offres(); track o.reference) {
         <li class="offre" [class.complete]="!o.disponible">
-          <mat-icon class="icone">{{ typesOffre[o.type_offre]?.icone }}</mat-icon>
+          <span class="icone"><mat-icon>{{ typesOffre[o.type_offre]?.icone }}</mat-icon></span>
           <div class="texte">
             <strong>{{ o.titre }}</strong>
             <span class="code">{{ o.reference }}</span>
@@ -79,7 +91,7 @@
             }
           </div>
           <div class="prix">
-            <strong>{{ total(o, r) | mad }}</strong>
+            <strong class="chiffre">{{ total(o, r) | mad }}</strong>
             <span class="muet">{{ o.tarif_mad | mad }} par {{ o.unite }}</span>
           </div>
           @if (auth.aLeRole('voyageur')) {
