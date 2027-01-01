@@ -16,7 +16,6 @@ import { EXEMPLES_ASSISTANT } from '../../shared/assistant';
     @if (ouvert()) {
       <section class="panneau" role="dialog" aria-label="Assistant de voyage" (keydown.escape)="ouvert.set(false)">
         <header>
-          <span class="avatar"><mat-icon>auto_awesome</mat-icon></span>
           <div>
             <strong>Votre assistant de voyage</strong>
             <small>Itinéraires tirés des guides, offres disponibles, réservations après votre accord.</small>
@@ -25,7 +24,7 @@ import { EXEMPLES_ASSISTANT } from '../../shared/assistant';
         </header>
         <div class="exemples">
           @for (e of exemples; track e.texte) {
-            <button type="button" (click)="demander(e.texte)"><mat-icon>{{ e.icone }}</mat-icon> {{ e.texte }}</button>
+            <button type="button" (click)="demander(e.texte)">{{ e.texte }}</button>
           }
         </div>
         <form (ngSubmit)="demander(question)">
@@ -43,27 +42,24 @@ import { EXEMPLES_ASSISTANT } from '../../shared/assistant';
   styles: `
     :host { position: fixed; right: 24px; bottom: 24px; z-index: 20; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
     .bouton { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 20px 0 16px; border: 0; border-radius: 999px; cursor: pointer;
-      background: var(--sn-accent); color: #fff; font: inherit; font-weight: 500; box-shadow: 0 10px 30px color-mix(in srgb, var(--sn-accent) 30%, transparent);
-      transition: transform .2s; }
-    .bouton:hover { transform: translateY(-2px); background: var(--sn-accent-fonce); }
+      background: var(--sn-principale); color: #fff; font: inherit; font-weight: 500; box-shadow: 0 2px 8px rgba(18,52,59,.16);
+      transition: background .15s; }
+    .bouton:hover { background: var(--sn-principale-fonce); }
     .bouton[aria-expanded='true'] { width: 52px; padding: 0; justify-content: center; }
-    .panneau { width: min(380px, calc(100vw - 48px)); background: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 24px 60px rgba(58,30,19,.2);
+    .panneau { width: min(380px, calc(100vw - 48px)); background: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 8px 28px rgba(18,52,59,.12);
       border: 1px solid var(--sn-bord); animation: apparition .2s ease-out; }
     @keyframes apparition { from { opacity: 0; transform: translateY(8px); } }
-    header { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; margin-bottom: 14px; }
+    header { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start; margin-bottom: 14px; }
     header strong { display: block; font-family: var(--sn-serif); font-weight: 400; font-size: 1.25rem; }
     header small { color: var(--sn-gris); line-height: 1.4; }
-    .avatar { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--sn-principale); color: #fff; }
-    .avatar .mat-icon { font-size: 20px; width: 20px; height: 20px; }
     .exemples { display: grid; gap: 6px; margin-bottom: 14px; }
     .exemples button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; border: 1px solid var(--sn-bord);
       border-radius: 14px; background: #fff; font: inherit; font-size: .88rem; color: var(--sn-encre); cursor: pointer; transition: border-color .15s, background .15s; }
-    .exemples button:hover { border-color: var(--sn-accent); color: var(--sn-accent-fonce); }
-    .exemples .mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--sn-principale); }
+    .exemples button:hover { border-color: var(--sn-principale); color: var(--sn-principale-fonce); }
     form { display: flex; align-items: center; gap: 6px; border: 1px solid var(--sn-bord); border-radius: 999px; padding: 4px 4px 4px 16px; }
-    form:focus-within { border-color: var(--sn-accent); }
+    form:focus-within { border-color: var(--sn-principale); }
     input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; background: none; }
-    form button { background: var(--sn-accent); color: #fff; }
+    form button { background: var(--sn-principale); color: #fff; }
     form button:disabled { background: var(--sn-doux); color: var(--sn-gris); }
     @media (max-width: 700px) { :host { right: 16px; bottom: 16px; } .bouton span { display: none; } .bouton { width: 52px; padding: 0; justify-content: center; } }
   `,

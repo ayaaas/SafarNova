@@ -1,24 +1,9 @@
 <app-fond-dessins variante="offres" />
 <div class="page">
-  @if (auth.aLeRole('voyageur')) {
-    <app-photo-hero [photos]="photos()" surtitre="Hébergements, transports et activités" titre="Réserver à"
-                    [accent]="nomsDestinations[ville()] ?? ville()" [sousTitre]="presentation()" />
-    <ol class="etapes">
-      @for (e of etapes; track e.titre; let i = $index) {
-        <li><span class="numero">0{{ i + 1 }}</span><div><strong>{{ e.titre }}</strong><span>{{ e.texte }}</span></div></li>
-      }
-      <li class="assistant">
-        <mat-icon>auto_awesome</mat-icon>
-        <div><strong>Ou laissez faire l'assistant</strong><span>Il cherche les offres compatibles avec votre itinéraire et votre budget.</span>
-          <a class="lien" routerLink="/assistant">Ouvrir l'assistant</a></div>
-      </li>
-    </ol>
-  } @else {
-    <app-photo-hero [compact]="true" [photos]="photos()" surtitre="Catalogue de l'agence" titre="Offres à"
-                    [accent]="nomsDestinations[ville()] ?? ville()" sousTitre="Hébergements, transports et activités, avec les places restantes aux dates choisies." />
-  }
+  <app-photo-hero [compact]="true" [photos]="photos()" [surtitre]="auth.aLeRole('voyageur') ? 'Hébergements, transports et activités' : 'Catalogue de l\'agence'"
+                  [titre]="auth.aLeRole('voyageur') ? 'Réserver à' : 'Offres à'" [accent]="nomsDestinations[ville()] ?? ville()" />
 
-  <form class="carte recherche" #formulaire="ngForm" (ngSubmit)="rechercher()">
+  <form class="recherche" #formulaire="ngForm" (ngSubmit)="rechercher()">
     @if (voyages().length) {
       <div class="raccourcis">
         <span class="muet">Reprendre les dates d'un voyage :</span>
@@ -27,7 +12,7 @@
     }
     <mat-button-toggle-group name="type" [(ngModel)]="criteres.type_offre" (change)="ajusterFin()" aria-label="Type d'offre">
       @for (t of types; track t[0]) {
-        <mat-button-toggle [value]="t[0]"><mat-icon>{{ t[1].icone }}</mat-icon> {{ t[1].libelle }}</mat-button-toggle>
+        <mat-button-toggle [value]="t[0]">{{ t[1].libelle }}</mat-button-toggle>
       }
     </mat-button-toggle-group>
 
@@ -53,13 +38,13 @@
         <input matInput type="number" name="voyageurs" [(ngModel)]="criteres.nb_voyageurs" required min="1" />
       </mat-form-field>
       <mat-form-field appearance="outline">
-        <mat-label>Prix maximum</mat-label>
+        <mat-label>Prix max.</mat-label>
         <input matInput type="number" name="prix" [(ngModel)]="criteres.prix_max" min="0" />
         <span matTextSuffix>MAD</span>
         <mat-hint>{{ criteres.type_offre === 'hebergement' ? 'par nuit' : 'par personne' }}</mat-hint>
       </mat-form-field>
     </div>
-    <button mat-flat-button type="submit" [disabled]="formulaire.invalid || chargement()"><mat-icon>search</mat-icon> Rechercher</button>
+    <button mat-flat-button type="submit" [disabled]="formulaire.invalid || chargement()">Rechercher</button>
   </form>
 
   @if (creee(); as c) {

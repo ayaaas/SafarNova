@@ -14,6 +14,7 @@ import { AuthService } from '../../core/auth.service';
 import { CONFIG } from '../../core/config';
 import { Role } from '../../core/modeles';
 import { ROLES } from '../../shared/libelles';
+import { Logo } from '../../shared/logo';
 import { LanceurAssistant } from '../lanceur-assistant/lanceur-assistant';
 
 interface EntreeMenu {
@@ -39,7 +40,7 @@ const MENU: EntreeMenu[] = [
 @Component({
   selector: 'app-shell',
   imports: [MatSidenavModule, MatListModule, MatIconModule, MatButtonModule, MatMenuModule, MatDividerModule, MatTooltipModule, RouterOutlet, RouterLink, RouterLinkActive,
-    LanceurAssistant],
+    LanceurAssistant, Logo],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })

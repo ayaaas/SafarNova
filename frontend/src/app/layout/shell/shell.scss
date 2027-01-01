@@ -2,11 +2,14 @@
 // La barre reste en haut ; seul le contenu défile (l'assistant occupe toute la hauteur restante)
 .conteneur { flex: 1; min-height: 0; background: #fff; }
 
+// Liseré aqua uni, tout en haut
+.lisere { flex: none; height: 10px; background: var(--sn-logo); }
+
 // Barre du haut : nom de l'application, navigation, menu du profil
 .barre { flex: none; display: flex; align-items: center; gap: 8px; height: 72px; padding: 0 32px;
   background: #fff; border-bottom: 1px solid var(--sn-bord); }
-.marque { font-family: var(--sn-serif); font-size: 1.55rem; font-weight: 400; letter-spacing: -0.02em; color: var(--sn-encre);
-  text-decoration: none; margin-right: 28px; }
+.marque { display: inline-flex; margin-top: -8px; font-size: 54px; color: var(--sn-logo); text-decoration: none; margin-right: 28px; }
+.marque:focus-visible { outline: 2px solid var(--sn-principale); outline-offset: 6px; border-radius: 4px; }
 .navigation { display: flex; gap: 4px; align-items: center; }
 .navigation a { position: relative; padding: 8px 14px; border-radius: 999px; color: var(--sn-gris); text-decoration: none;
   font-weight: 500; font-size: .92rem; transition: color .15s; }
@@ -33,5 +36,5 @@
 
 @media (max-width: 900px) {
   .barre { padding: 0 12px; height: 64px; }
-  .marque { margin-right: 0; }
+  .marque { margin-right: 0; font-size: 46px; }
 }

@@ -4,13 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { messageErreur } from '../../core/erreurs';
 import { ecrire, lire } from '../../core/stockage';
 import { ActionEnAttente, ChatService, MessageChat, ReponseChat, ResumeConversation } from '../../services/chat.service';
-import { CAPACITES_ASSISTANT, EXEMPLES_ASSISTANT } from '../../shared/assistant';
-import { DESTINATIONS, statut } from '../../shared/libelles';
+import { EXEMPLES_ASSISTANT } from '../../shared/assistant';
+import { statut } from '../../shared/libelles';
 import { FondDessinsComponent } from '../../shared/fond-dessins';
 import { PhotoHeroComponent } from '../../shared/photo-hero';
 import { photosCarrousel, VILLES } from '../../shared/photos';
@@ -21,6 +21,7 @@ const OUTILS: Partial<Record<string, string>> = {
   rechercher_offres: "Recherche d'offres",
   consulter_voyages: 'Lecture de vos dossiers',
   gerer_reservation: 'Réservation',
+  enregistrer_voyage: 'Enregistrement du programme',
   consulter_guides: 'Guides de voyage',
   suggerer_destinations: 'Suggestion de destinations',
   expliquer_conditions: 'Conditions de l’agence',
@@ -34,7 +35,7 @@ const OUTILS: Partial<Record<string, string>> = {
 /** Assistant conversationnel. L'adresse garde la conversation ouverte : /assistant?conversation=4 */
 @Component({
   selector: 'app-assistant',
-  imports: [DatePipe, FormsModule, RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, SourceComponent, CarteItineraire, PhotoHeroComponent, FondDessinsComponent],
+  imports: [DatePipe, FormsModule, MatButtonModule, MatIconModule, MatProgressBarModule, SourceComponent, CarteItineraire, PhotoHeroComponent, FondDessinsComponent],
   templateUrl: './assistant.html',
   styleUrl: './assistant.scss',
 })
@@ -63,16 +64,7 @@ export class Assistant implements OnInit {
 
   protected statut = statut;
   protected exemples = EXEMPLES_ASSISTANT;
-  protected capacites = CAPACITES_ASSISTANT;
-
-  // Photos : l'accueil montre les six destinations ; la colonne de droite suit la destination du dernier itinéraire
-  protected photosAccueil = photosCarrousel(VILLES, 8, 3);
-  protected destinationEnCours = computed(() => [...this.messages()].reverse().find((m) => m.itineraire)?.itineraire?.destination ?? null);
-  protected photosCote = computed(() => photosCarrousel(this.destinationEnCours() ? [this.destinationEnCours()!] : VILLES, 8));
-  protected nomDestination = computed(() => {
-    const d = this.destinationEnCours();
-    return d ? (DESTINATIONS[d] ?? d) : 'Six destinations';
-  });
+  protected photosAccueil = photosCarrousel(VILLES, 8, 3); // → l'accueil montre les six destinations
 
   private fil = viewChild<ElementRef<HTMLElement>>('fil');
   private ouverture = 0; // → une réponse tardive ne doit pas s'afficher dans une autre conversation

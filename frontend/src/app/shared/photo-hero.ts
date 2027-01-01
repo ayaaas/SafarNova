@@ -75,7 +75,7 @@ import { legende, Photo, urlPhoto } from './photos';
     .puces:empty { display: none; }
     .carrousel { position: absolute; top: 18px; right: 18px; z-index: 1; display: flex; align-items: center; gap: 12px; }
     .legende { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; padding: 6px 12px; border-radius: 999px; font-size: .78rem; font-weight: 500; color: #fff;
-      background: rgba(58,30,19,.4); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+      background: rgba(18,52,59,.4); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
     .points { display: flex; gap: 6px; }
     .points button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: rgba(255,255,255,.55);
       cursor: pointer; transition: width .3s, background .3s; }
@@ -84,6 +84,7 @@ import { legende, Photo, urlPhoto } from './photos';
     @media (max-width: 700px) {
       .hero, .hero.compact { height: auto; min-height: 380px; border-radius: 18px; }
       figcaption { position: relative; min-height: 380px; padding: 64px 20px 20px; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 14px; } // → le texte donne sa hauteur au bandeau, sous la légende
+      .hero.compact, .hero.compact figcaption { min-height: 240px; }
       h1 { font-size: 2rem; }
       .carrousel { top: 12px; right: 12px; left: 12px; justify-content: space-between; }
     }

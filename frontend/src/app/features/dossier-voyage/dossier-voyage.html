@@ -10,16 +10,11 @@
       <p>Ce voyage est introuvable ou ne fait pas partie de vos dossiers.</p>
     </div>
   } @else if (voyage(); as v) {
-    <app-photo-hero [photos]="photosBandeau()" [surtitre]="villes()" [titre]="v.titre">
-      <span class="puce-photo"><mat-icon>calendar_today</mat-icon> {{ v.date_debut | date: 'd MMM' }} – {{ v.date_fin | date: 'd MMM y' }}</span>
-      <span class="puce-photo">{{ nbJours() }} jours</span>
-      <span class="puce-photo"><mat-icon>group</mat-icon> {{ v.nb_voyageurs }} voyageur{{ v.nb_voyageurs > 1 ? 's' : '' }}</span>
-      @if (auth.aLeRole('conseiller') && v.voyageur) {
-        <span class="puce-photo"><mat-icon>person</mat-icon> Dossier de {{ v.voyageur }}</span>
-      }
-      @if (departDans() > 0) {
-        <div coin class="compte-a-rebours"><strong>{{ departDans() }}</strong><span>jour{{ departDans() > 1 ? 's' : '' }} avant le départ</span></div>
-      }
+    <app-photo-hero [compact]="true" [photos]="photosBandeau()" [surtitre]="villes()" [titre]="v.titre">
+      <p class="infos">
+        {{ v.date_debut | date: 'd MMM' }} – {{ v.date_fin | date: 'd MMM y' }}, {{ v.nb_voyageurs }} voyageur{{ v.nb_voyageurs > 1 ? 's' : '' }}
+        @if (auth.aLeRole('conseiller') && v.voyageur) { ({{ v.voyageur }}) }
+      </p>
     </app-photo-hero>
 
     <div class="colonnes">
@@ -42,11 +37,7 @@
             <ol class="jours">
               @for (jour of it.jours; track jour.jour; let j = $index) {
                 <li class="jour">
-                  <span class="numero" aria-hidden="true">{{ jour.jour < 10 ? '0' + jour.jour : jour.jour }}</span>
-                  <article class="carte-jour" [class.sans-photo]="!photoDuJour(i, j)">
-                    @if (photoDuJour(i, j); as ph) {
-                      <img [src]="urlPhoto(ph)" [alt]="ph.alt" loading="lazy" />
-                    }
+                  <article class="carte-jour">
                     <div class="corps-jour">
                       <header class="tete-jour">
                         <div>
@@ -63,13 +54,12 @@
                       <ol class="etapes">
                         @for (etape of jour.etapes; track etape.passage_id) {
                           <li class="etape">
-                            <span class="ordre">{{ etape.ordre }}</span>
                             <div class="contenu">
                               <strong>{{ etape.lieu }}</strong>
                               <span class="activite">{{ etape.activite }}</span>
                               <div class="details">
-                                <span><mat-icon>schedule</mat-icon> {{ etape.duree }}</span>
-                                <span><mat-icon>sell</mat-icon> {{ etape.cout_estime_mad === 0 ? 'Gratuit' : (etape.cout_estime_mad | mad) }}</span>
+                                <span>{{ etape.duree }}</span>
+                                <span>{{ etape.cout_estime_mad === 0 ? 'Gratuit' : (etape.cout_estime_mad | mad) }}</span>
                                 <app-source [source]="etape.source" [passageId]="etape.passage_id" />
                               </div>
                             </div>
@@ -87,6 +77,14 @@
             <mat-icon>map</mat-icon>
             @if (auth.aLeRole('voyageur')) {
               <p>Pas encore d'itinéraire pour ce voyage. Demandez-en un à l'<a class="lien" routerLink="/assistant">assistant</a> : chaque étape viendra des guides de l'agence.</p>
+              <button mat-flat-button type="button" class="generer" [disabled]="generation()" (click)="genererItineraire()">
+                <mat-icon>auto_awesome</mat-icon> {{ generation() ? 'Création en cours…' : "Créer l'itinéraire" }}
+              </button>
+              @if (generation()) {
+                <p class="muet" role="status">Selon vos dates et vos préférences. Cela peut prendre une minute.</p>
+                <mat-progress-bar mode="indeterminate" />
+              }
+              @if (erreurGeneration()) { <p class="erreur-page" role="alert"><mat-icon>error</mat-icon> {{ erreurGeneration() }}</p> }
             } @else {
               <p>Pas encore d'itinéraire pour ce voyage.</p>
             }
@@ -99,14 +97,18 @@
           <span class="surtitre">Budget</span>
           <div class="montant">
             <strong class="chiffre">{{ v.cout_total_mad | mad }}</strong>
-            <span class="muet">réservés sur {{ v.budget_mad | mad }}</span>
+            <span class="muet">{{ v.budget_mad ? 'réservés sur ' + (v.budget_mad | mad) : 'réservés, sans budget fixé' }}</span>
           </div>
-          <mat-progress-bar mode="determinate" [value]="partBudget()" [class.depasse]="ecart() < 0" />
+          @if (v.budget_mad) {
+            <mat-progress-bar mode="determinate" [value]="partBudget()" [class.depasse]="ecart() < 0" />
+          }
           <dl>
+            @if (v.budget_mad) {
             <div [class]="ecart() >= 0 ? 'reste' : 'depasse'">
               <dt>{{ ecart() >= 0 ? 'Reste disponible' : 'Dépassement' }}</dt>
               <dd>{{ (ecart() >= 0 ? ecart() : -ecart()) | mad }}</dd>
             </div>
+            }
             <div><dt>Par personne</dt><dd>{{ parPersonne() | mad }}</dd></div>
             <div><dt>Réservations actives</dt><dd>{{ reservationsActives() }}</dd></div>
           </dl>

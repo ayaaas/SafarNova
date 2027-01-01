@@ -1,28 +1,11 @@
 <div class="ecran">
-  <section class="visuel" aria-label="Destinations de l'agence">
-    @for (p of photos; track p.photo.nom; let i = $index) {
-      <img [src]="p.url" [alt]="p.photo.alt" [class.visible]="i === indexPhoto()" [attr.aria-hidden]="i !== indexPhoto()" />
-    }
-    <div class="voile">
-      <div class="haut"><span class="marque">Safarnova</span><span class="legende">{{ photos[indexPhoto()].legende }}</span></div>
-      <div class="accroche">
-        <h1>Des voyages préparés à partir de <em>vraies sources.</em></h1>
-        <p>Itinéraires tirés des guides de l'agence, offres disponibles à vos dates, budget calculé au dirham près.</p>
-        <div class="villes">
-          @for (v of villes; track v.id) {
-            <button type="button" [class.active]="photos[indexPhoto()].photo.ville === v.id" (click)="voirVille(v.id)" [attr.aria-label]="'Voir ' + v.nom">{{ v.nom }}</button>
-          }
-        </div>
-      </div>
-    </div>
-  </section>
+  <app-visuel-connexion />
 
   <section class="formulaire">
     <app-fond-dessins variante="connexion" />
     <form class="carte-connexion" (ngSubmit)="connecter()">
       <span class="surtitre">Connexion</span>
       <h2>Bon retour parmi nous.</h2>
-      <p class="muet intro">Accédez à vos voyages, à l'espace conseiller ou à l'administration.</p>
 
       @if (expiree()) {
         <div class="info"><mat-icon>schedule</mat-icon> Votre session a expiré, reconnectez-vous.</div>
@@ -51,18 +34,7 @@
         @if (enCours()) { <mat-spinner diameter="20" /> } @else { Se connecter }
       </button>
 
-      @if (comptesDemo.length) {
-        <div class="demo">
-          <p class="muet">Comptes de démonstration — un clic remplit le formulaire</p>
-          <div class="comptes">
-            @for (compte of comptesDemo; track compte.email) {
-              <button type="button" class="compte" [class.choisi]="email === compte.email" (click)="remplir(compte.email)">
-                <strong>{{ compte.libelle }}</strong><small>{{ compte.detail }}</small>
-              </button>
-            }
-          </div>
-        </div>
-      }
+      <p class="autre">Pas encore de compte ? <a class="lien" routerLink="/inscription" queryParamsHandling="preserve">Créer un compte</a></p>
     </form>
   </section>
 </div>

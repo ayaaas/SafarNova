@@ -7,6 +7,7 @@ import { Shell } from './layout/shell/shell';
  */
 export const routes: Routes = [
   { path: 'connexion', canActivate: [inviteGuard], loadComponent: () => import('./features/connexion/connexion').then((m) => m.Connexion) },
+  { path: 'inscription', canActivate: [inviteGuard], loadComponent: () => import('./features/inscription/inscription').then((m) => m.InscriptionVoyageur) },
   {
     path: '',
     component: Shell, // → barre du haut et menu par rôle autour des écrans

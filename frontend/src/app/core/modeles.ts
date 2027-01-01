@@ -15,6 +15,16 @@ export interface Connexion {
   utilisateur: UtilisateurCourant;
 }
 
+/** Corps de POST /api/auth/inscription. */
+export interface Inscription {
+  nom: string;
+  email: string;
+  telephone: string;
+  genre: 'femme' | 'homme' | 'non_precise';
+  date_naissance: string; // → AAAA-MM-JJ
+  mot_de_passe: string;
+}
+
 export interface Source {
   document_id: string;
   titre: string;
@@ -68,7 +78,7 @@ export interface Voyage {
   date_debut: string;
   date_fin: string;
   nb_voyageurs: number;
-  budget_mad: number;
+  budget_mad: number | null; // → null : pas de budget fixé
   itineraire: Itineraire | null; // → contrat : le premier itinéraire
   itineraires?: Itineraire[]; // → tous, un par destination (ex. Fès puis Chefchaouen)
   reservations: Reservation[];

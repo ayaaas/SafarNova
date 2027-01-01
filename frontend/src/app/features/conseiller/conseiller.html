@@ -25,7 +25,7 @@
                   <div class="raisons">
                     @for (raison of d.raisons; track raison) { <span class="pastille alerte">{{ raison }}</span> }
                   </div>
-                  <span class="montant">{{ d.voyage.cout_total_mad | mad }} <span class="muet">sur {{ d.voyage.budget_mad | mad }}</span></span>
+                  <span class="montant">{{ d.voyage.cout_total_mad | mad }} @if (d.voyage.budget_mad) { <span class="muet">sur {{ d.voyage.budget_mad | mad }}</span> }</span>
                   <mat-icon>chevron_right</mat-icon>
                 </a>
               </li>

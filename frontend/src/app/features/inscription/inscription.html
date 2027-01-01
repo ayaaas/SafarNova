@@ -1,0 +1,66 @@
+<div class="ecran">
+  <app-visuel-connexion />
+
+  <section class="formulaire">
+    <app-fond-dessins variante="connexion" />
+    <form class="carte-connexion" [formGroup]="formulaire" (ngSubmit)="inscrire()" novalidate>
+      <span class="surtitre">Inscription</span>
+      <h2>Créez votre compte.</h2>
+
+      <div class="champs">
+        <mat-form-field appearance="outline" class="large">
+          <mat-label>Nom complet</mat-label>
+          <input matInput formControlName="nom" autocomplete="name" required />
+          <mat-error>Indiquez votre nom.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="large">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" autocomplete="email" required />
+          <mat-error>Indiquez une adresse email valide.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="large">
+          <mat-label>Téléphone</mat-label>
+          <input matInput type="tel" formControlName="telephone" autocomplete="tel" placeholder="+212 6 12 34 56 78" required />
+          <mat-error>Indiquez un numéro de 8 à 15 chiffres.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Genre</mat-label>
+          <mat-select formControlName="genre" required>
+            @for (g of genres; track g[0]) { <mat-option [value]="g[0]">{{ g[1] }}</mat-option> }
+          </mat-select>
+          <mat-error>Choisissez une réponse.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Date de naissance</mat-label>
+          <input matInput type="date" formControlName="date_naissance" autocomplete="bday" [max]="naissanceMax" required />
+          <mat-error>{{ formulaire.controls.date_naissance.hasError('mineur') ? 'Il faut avoir 18 ans.' : 'Date invalide.' }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="large">
+          <mat-label>Mot de passe</mat-label>
+          <input matInput [type]="afficherMotDePasse() ? 'text' : 'password'" formControlName="mot_de_passe" autocomplete="new-password" required />
+          <button mat-icon-button matSuffix type="button" (click)="afficherMotDePasse.set(!afficherMotDePasse())"
+                  [attr.aria-label]="afficherMotDePasse() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+            <mat-icon>{{ afficherMotDePasse() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-hint>8 caractères au minimum</mat-hint>
+          <mat-error>Choisissez un mot de passe de 8 à 72 caractères.</mat-error>
+        </mat-form-field>
+      </div>
+
+      @if (erreur()) {
+        <div class="erreur-page" role="alert"><mat-icon>error</mat-icon> {{ erreur() }}</div>
+      }
+
+      <button mat-flat-button type="submit" class="valider" [disabled]="enCours()">
+        @if (enCours()) { <mat-spinner diameter="20" /> } @else { Créer mon compte }
+      </button>
+
+      <p class="autre">Déjà un compte ? <a class="lien" routerLink="/connexion" queryParamsHandling="preserve">Se connecter</a></p>
+    </form>
+  </section>
+</div>

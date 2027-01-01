@@ -1,148 +1,89 @@
 <app-fond-dessins variante="tableau" />
 <div class="page">
   @if (auth.aLeRole('conseiller')) {
-    <app-photo-hero [compact]="true" [photos]="photosBandeau()" [surtitre]="'Bonjour ' + prenom()" titre="Dossiers des" accent="voyageurs"
-                    sousTitre="Les voyages de tous les voyageurs, avec leurs itinéraires, réservations et budgets." />
+    <app-photo-hero [compact]="true" [photos]="photosBandeau()" [surtitre]="'Bonjour ' + prenom()" titre="Dossiers des" accent="voyageurs" [sousTitre]="annonce()" />
   } @else {
-    <app-photo-hero [compact]="true" [photos]="photosBandeau()" [surtitre]="'Bonjour ' + prenom()" titre="Mes" accent="voyages"
-                    sousTitre="Vos itinéraires tirés des guides de l'agence, vos réservations et votre budget." />
+    <app-photo-hero [compact]="true" [photos]="photosBandeau()" [surtitre]="'Bonjour ' + prenom()" titre="Mes" accent="voyages" [sousTitre]="annonce()" />
   }
 
   @if (chargement()) {
     <mat-progress-bar mode="indeterminate" />
   } @else if (erreur()) {
     <div class="erreur-page"><mat-icon>error</mat-icon> {{ erreur() }}</div>
-  } @else if (!voyages().length) {
-    <div class="carte vide">
-      <mat-icon>flight_takeoff</mat-icon>
-      <p>Aucun voyage pour le moment. Demandez un itinéraire à l'assistant pour commencer.</p>
-    </div>
   } @else {
-    <section class="chiffres-cles">
-      <div>
-        <span class="muet">Prochain départ</span>
-        @if (prochain(); as p) {
-          <strong class="chiffre">{{ joursAvant(p.date_debut) <= 0 ? 'En cours' : 'J-' + joursAvant(p.date_debut) }}</strong>
-          <small>{{ p.titre }}</small>
-        } @else {
-          <strong class="chiffre">—</strong><small>aucun voyage à venir</small>
-        }
-      </div>
-      <div><span class="muet">Voyages</span><strong class="chiffre">{{ voyages().length }}</strong><small>{{ aVenir().length }} à venir</small></div>
-      <div><span class="muet">Réservations actives</span><strong class="chiffre">{{ nbReservations() }}</strong><small>hors annulations</small></div>
-      <div><span class="muet">Total réservé</span><strong class="chiffre">{{ totalReserve() | mad }}</strong><small>tous voyages</small></div>
-    </section>
-
-    @for (groupe of [{ titre: 'À venir', liste: aVenir() }, { titre: 'Passés', liste: passes() }]; track groupe.titre) {
-      @if (groupe.liste.length) {
-        <h2 class="titre-groupe">{{ groupe.titre }} <span class="muet">{{ groupe.liste.length }}</span></h2>
-        <section class="grille">
-          @for (v of groupe.liste; track v.id) {
-            <app-carte-photo [photo]="photos().get(v.id) ?? null" [titre]="v.titre" [lien]="['/voyages', v.id]"
-                             [surtitre]="villes(v) + ' · ' + nbJours(v) + ' jours'">
-              <span surPhoto class="puce-photo">{{ moment(v) }}</span>
-              <p class="dates">
-                {{ v.date_debut | date: 'd MMM' }} – {{ v.date_fin | date: 'd MMM y' }} · {{ v.nb_voyageurs }} voyageur{{ v.nb_voyageurs > 1 ? 's' : '' }}
-                @if (auth.aLeRole('conseiller') && v.voyageur) { · {{ v.voyageur }} }
-              </p>
-              <div class="budget">
-                <mat-progress-bar mode="determinate" [value]="partBudget(v)" [class.depasse]="v.cout_total_mad > v.budget_mad" />
-                <span><strong>{{ v.cout_total_mad | mad }}</strong><span class="muet"> réservés sur {{ v.budget_mad | mad }}</span></span>
-              </div>
-              <div class="etats">
-                @if (joursItineraire(v)) {
-                  <span class="pastille info">Itinéraire de {{ joursItineraire(v) }} jours</span>
-                } @else {
-                  <span class="pastille neutre">Pas d'itinéraire</span>
-                }
-                <span class="pastille info">{{ reservationsActives(v) }} réservation{{ reservationsActives(v) > 1 ? 's' : '' }}</span>
-                @if (enAttente(v)) {
-                  <span class="pastille alerte">{{ enAttente(v) }} en attente</span>
-                }
-              </div>
-            </app-carte-photo>
-          }
-        </section>
-      }
-    }
     @if (auth.aLeRole('voyageur')) {
-      <!-- L'assistant : un encadré clair, les exemples à droite -->
-      <section class="section assistant" aria-labelledby="titre-assistant">
-        <div class="intro">
-          <app-dessin class="dessin-coin" motif="avion" aria-hidden="true" />
-          <span class="surtitre">Assistant de voyage</span>
-          <h2 id="titre-assistant">Demandez à <em>l'assistant</em></h2>
-          <p>Décrivez votre envie : il propose un programme jour par jour, tiré des guides de l'agence, et cherche les offres à vos dates.</p>
-          <ul class="capacites">
-            @for (c of capacites; track c.titre) { <li><mat-icon>{{ c.icone }}</mat-icon><span><strong>{{ c.titre }}</strong>{{ c.texte }}</span></li> }
-          </ul>
-          <a mat-flat-button routerLink="/assistant"><mat-icon>auto_awesome</mat-icon> Ouvrir l'assistant</a>
-        </div>
-        <div class="exemples">
-          <span class="muet">Commencez par un exemple</span>
-          @for (e of exemples; track e.texte) {
-            <button type="button" class="exemple" (click)="demander(e.texte)">
-              <span class="icone"><mat-icon>{{ e.icone }}</mat-icon></span>
-              <span class="texte">{{ e.texte }}</span>
-              <mat-icon class="fleche">arrow_forward</mat-icon>
-            </button>
-          }
-        </div>
-      </section>
-
-      <!-- Réserver soi-même : une photo par ville, qui ouvre l'écran Réserver sur cette ville -->
-      <section class="section reserver" aria-labelledby="titre-reserver">
-        <div class="entete">
-          <div>
-            <span class="surtitre">Sans l'assistant</span>
-            <h2 id="titre-reserver">Réserver <em>vous-même</em></h2>
-            <p>Hébergements, transports et activités de l'agence, avec les places restantes à vos dates et le prix total pour votre groupe.</p>
+      @if (formulaire(); as depart) {
+        <section class="carte creation" aria-labelledby="titre-creation">
+          <h2 id="titre-creation">Nouveau voyage</h2>
+          <app-formulaire-voyage [depart]="depart" [annulable]="true" (cree)="ouvrir($event.id)" (annule)="formulaire.set(null)" />
+        </section>
+      } @else if (voyages().length) {
+        <button mat-flat-button type="button" class="creer" (click)="formulaire.set({})"><mat-icon>add</mat-icon> Créer un voyage</button>
+      } @else {
+        <div class="carte vide">
+          <mat-icon>flight_takeoff</mat-icon>
+          <p>Aucun voyage pour le moment. Créez-en un, ou demandez un programme à l'assistant.</p>
+          <div class="choix">
+            <button mat-flat-button type="button" (click)="formulaire.set({})"><mat-icon>add</mat-icon> Créer un voyage</button>
+            <a mat-stroked-button routerLink="/assistant">Ouvrir l'assistant</a>
           </div>
-          <a mat-stroked-button routerLink="/offres">Voir toutes les offres</a>
         </div>
-        <ul class="villes">
-          @for (v of villesReserver; track v.id) {
+      }
+
+      @if (sansVoyage().length) {
+        <h2 class="titre-groupe">Réservations sans voyage</h2>
+        <ul class="reservations">
+          @for (r of sansVoyage(); track r.reference) {
             <li>
-              <a [routerLink]="['/offres']" [queryParams]="{ destination: v.id }" [attr.aria-label]="'Réserver à ' + v.nom">
-                @if (v.photo; as p) { <img [src]="urlPhoto(p)" [alt]="p.alt" loading="lazy" /> }
-                <span class="nom">{{ v.nom }}</span>
-              </a>
+              <div>
+                <strong>{{ r.titre }}</strong>
+                <p class="ligne">{{ r.date_debut | date: 'd MMM' }}@if (r.date_fin !== r.date_debut) { – {{ r.date_fin | date: 'd MMM y' }} }, {{ r.montant_mad | mad }}</p>
+              </div>
+              <button mat-stroked-button type="button" (click)="creerPour(r)">Créer un voyage à ces dates</button>
             </li>
           }
         </ul>
-      </section>
+      }
+    } @else if (!voyages().length) {
+      <div class="carte vide"><mat-icon>flight_takeoff</mat-icon><p>Aucun dossier pour le moment.</p></div>
+    }
 
-      <!-- Préférences : ce que l'assistant sait du voyageur -->
-      <section class="section preferences" aria-labelledby="titre-preferences">
-        <div class="intro">
-          <span class="surtitre">Ce que l'assistant sait de vous</span>
-          <h2 id="titre-preferences">Vos <em>préférences</em></h2>
-          <p>L'assistant s'en sert pour choisir les visites, le rythme de vos journées et les offres qu'il vous propose.</p>
-          <a mat-stroked-button routerLink="/preferences">Modifier mes préférences</a>
-        </div>
-        <div class="fiche">
-          @if (preferences(); as p) {
-            <div class="interets">
-              <span class="muet">Centres d'intérêt</span>
-              <div>
-                @for (i of p.centres_interet; track i) { <span class="pastille info">{{ i }}</span> }
-                @empty { <span class="muet">Aucun pour le moment</span> }
-              </div>
-            </div>
-            <dl>
-              <div><dt>Rythme</dt><dd>{{ rythmes[p.rythme] ?? p.rythme }}</dd></div>
-              <div><dt>Départ de</dt><dd>{{ p.ville_depart }}</dd></div>
-              <div><dt>Groupe</dt><dd>{{ p.composition_groupe || '—' }}</dd></div>
-              <div><dt>Budget maximum</dt><dd>{{ p.budget_max_mad ? (p.budget_max_mad | mad) : '—' }}</dd></div>
-              @if (p.mobilite_reduite) { <div><dt>Accessibilité</dt><dd>Mobilité réduite</dd></div> }
-            </dl>
-          } @else {
-            <p class="muet">Centres d'intérêt, rythme, budget : renseignez-les pour que l'assistant vous propose des visites adaptées.</p>
-          }
-        </div>
+    <ng-template #carte let-v>
+      <app-carte-photo class="element" [photo]="photos().get(v.id) ?? null" [titre]="v.titre" [lien]="['/voyages', v.id]" format="3 / 2">
+        <p class="ligne">
+          {{ v.date_debut | date: 'd MMM' }} – {{ v.date_fin | date: 'd MMM y' }}, {{ v.nb_voyageurs }} voyageur{{ v.nb_voyageurs > 1 ? 's' : '' }}
+          @if (auth.aLeRole('conseiller') && v.voyageur) { ({{ v.voyageur }}) }
+        </p>
+        <p class="ligne" [class.depasse]="v.budget_mad && v.cout_total_mad > v.budget_mad">{{ v.cout_total_mad | mad }} réservés{{ v.budget_mad ? ' sur ' + (v.budget_mad | mad) : '' }}</p>
+        @if (enAttente(v)) {
+          <p class="ligne attente">{{ enAttente(v) }} réservation{{ enAttente(v) > 1 ? 's' : '' }} en attente</p>
+        }
+        @if (auth.aLeRole('voyageur')) {
+          @if (nomsReservations(v); as noms) { <p class="ligne">{{ noms }}</p> }
+          <p class="ligne">{{ joursItineraire(v) ? 'Itinéraire de ' + joursItineraire(v) + ' jour' + (joursItineraire(v) > 1 ? 's' : '') : 'Itinéraire à créer' }}</p>
+        }
+      </app-carte-photo>
+    </ng-template>
+
+    @if (auth.aLeRole('voyageur')) {
+      @if (aVenir().length) {
+        <app-bande-defilante class="a-venir" titre="À venir">
+          @for (v of aVenir(); track v.id) { <ng-container [ngTemplateOutlet]="carte" [ngTemplateOutletContext]="{ $implicit: v }" /> }
+        </app-bande-defilante>
+      }
+    } @else if (aVenir().length) {
+      <h2 class="titre-groupe">À venir</h2>
+      <section class="grille">
+        @for (v of aVenir(); track v.id) { <ng-container [ngTemplateOutlet]="carte" [ngTemplateOutletContext]="{ $implicit: v }" /> }
+      </section>
+    }
+    @if (passes().length) {
+      <h2 class="titre-groupe">Passés</h2>
+      <section class="grille">
+        @for (v of passes(); track v.id) { <ng-container [ngTemplateOutlet]="carte" [ngTemplateOutletContext]="{ $implicit: v }" /> }
       </section>
     }
 
-    <app-galerie-photos class="galerie" [titre]="titreGalerie()" [photos]="photosGalerie()" />
+    <app-galerie-photos [titre]="titreGalerie()" [photos]="photosGalerie()" />
   }
 </div>

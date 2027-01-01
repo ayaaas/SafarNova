@@ -20,7 +20,6 @@ import { MadPipe } from '../../shared/mad.pipe';
 import { FondDessinsComponent } from '../../shared/fond-dessins';
 import { PhotoHeroComponent } from '../../shared/photo-hero';
 import { photosCarrousel } from '../../shared/photos';
-import { OFFRE_AGENCE, PRESENTATION_VILLES } from '../../shared/villes';
 
 /**
  * Offres de l'agence (hébergements, transports, activités) aux dates voulues, avec les places restantes.
@@ -66,12 +65,6 @@ export class Offres implements OnInit {
   // Bandeau : photos de la destination choisie dans le formulaire
   protected ville = signal(this.criteres.destination);
   protected photos = computed(() => photosCarrousel([this.ville()], 8));
-  protected presentation = computed(() => [PRESENTATION_VILLES[this.ville()], OFFRE_AGENCE].filter(Boolean).join('\n')); // → la ville, puis ce que propose l'agence, à la ligne
-  protected etapes = [
-    { titre: 'Choisissez', texte: 'Le type d’offre, la destination, vos dates et le nombre de voyageurs.' },
-    { titre: 'Comparez', texte: 'Les places restantes à ces dates et le prix total pour votre groupe.' },
-    { titre: 'Réservez', texte: 'Après un récapitulatif ; la réservation apparaît dans votre voyage.' },
-  ];
 
   ngOnInit(): void {
     const choisie = this.destination();

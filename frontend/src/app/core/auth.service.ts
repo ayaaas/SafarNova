@@ -3,7 +3,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom, Observable, tap } from 'rxjs';
 import { CONFIG } from './config';
-import { Connexion, Role, UtilisateurCourant } from './modeles';
+import { Connexion, Inscription, Role, UtilisateurCourant } from './modeles';
 import { ecrire, lire } from './stockage';
 
 const CLE_JETON = 'safarnova.jeton';
@@ -22,6 +22,13 @@ export class AuthService {
   connecter(email: string, motDePasse: string): Observable<Connexion> {
     return this.http
       .post<Connexion>(`${CONFIG.apiUrl}/auth/login`, { email, mot_de_passe: motDePasse })
+      .pipe(tap((reponse) => this.enregistrer(reponse.access_token, reponse.utilisateur)));
+  }
+
+  /** Crée un compte voyageur ; la réponse connecte directement. */
+  inscrire(donnees: Inscription): Observable<Connexion> {
+    return this.http
+      .post<Connexion>(`${CONFIG.apiUrl}/auth/inscription`, donnees)
       .pipe(tap((reponse) => this.enregistrer(reponse.access_token, reponse.utilisateur)));
   }
 

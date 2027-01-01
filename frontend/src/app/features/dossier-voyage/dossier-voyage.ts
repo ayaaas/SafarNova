@@ -7,14 +7,15 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { messageErreur } from '../../core/erreurs';
 import { Itineraire, JourItineraire, Voyage } from '../../core/modeles';
 import { VoyagesService } from '../../services/voyages.service';
 import { DESTINATIONS, statut, TYPES_OFFRE } from '../../shared/libelles';
 import { MadPipe } from '../../shared/mad.pipe';
+import { PhotoHeroComponent } from '../../shared/photo-hero';
 import { GaleriePhotosComponent } from '../../shared/galerie-photos';
 import { FondDessinsComponent } from '../../shared/fond-dessins';
-import { PhotoHeroComponent } from '../../shared/photo-hero';
-import { Photo, photoJour, photosCarrousel, photosGalerie, urlPhoto } from '../../shared/photos';
+import { photosCarrousel, photosGalerie } from '../../shared/photos';
 import { SourceComponent } from '../../shared/source';
 import { joursAvant } from '../tableau-de-bord/tableau-de-bord';
 
@@ -34,6 +35,8 @@ export class DossierVoyage {
   protected voyage = signal<Voyage | null>(null);
   protected chargement = signal(true);
   protected introuvable = signal(false);
+  protected generation = signal(false); // → itinéraire en cours de création
+  protected erreurGeneration = signal<string | null>(null);
   protected destinations = DESTINATIONS;
   protected typesOffre = TYPES_OFFRE;
   protected statut = statut;
@@ -43,7 +46,7 @@ export class DossierVoyage {
     const v = this.voyage();
     return v ? joursAvant(v.date_fin) - joursAvant(v.date_debut) + 1 : 0;
   });
-  protected ecart = computed(() => (this.voyage() ? this.voyage()!.budget_mad - this.voyage()!.cout_total_mad : 0));
+  protected ecart = computed(() => (this.voyage()?.budget_mad ? this.voyage()!.budget_mad! - this.voyage()!.cout_total_mad : 0));
   protected parPersonne = computed(() => {
     const v = this.voyage();
     return v && v.nb_voyageurs ? Math.round(v.cout_total_mad / v.nb_voyageurs) : 0;
@@ -59,7 +62,6 @@ export class DossierVoyage {
     this.itineraires().reduce((n, it) => n + it.jours.reduce((m, j) => m + j.etapes.length, 0), 0),
   );
   protected avertissements = computed(() => [...new Set(this.itineraires().flatMap((it) => it.avertissements))]);
-  protected departDans = computed(() => (this.voyage() ? joursAvant(this.voyage()!.date_debut) : 0));
   protected partBudget = computed(() => {
     const v = this.voyage();
     return v?.budget_mad ? Math.min(100, (v.cout_total_mad / v.budget_mad) * 100) : 0;
@@ -72,8 +74,7 @@ export class DossierVoyage {
     return [...new Set(ids)].map((id) => this.destinations[id] ?? id).join(' · ');
   });
 
-  // Photos : le bandeau fait défiler les villes du voyage (légendées) ; chaque jour montre un lieu cité ce jour-là,
-  // sinon une vue générale de la ville ; la galerie du bas montre les villes du voyage.
+  // Le bandeau et la galerie du bas montrent les villes du voyage.
   protected idsVilles = computed(() => {
     const v = this.voyage();
     const ids = this.itineraires().length ? this.itineraires().map((it) => it.destination) : v ? [v.destination] : [];
@@ -81,18 +82,9 @@ export class DossierVoyage {
   });
   protected photosBandeau = computed(() => photosCarrousel(this.idsVilles(), 10));
   protected photosGalerie = computed(() => photosGalerie(this.idsVilles(), 16, 3)); // → ne commence pas par la photo du bandeau
-  protected photosJours = computed(() => {
-    const dejaVues = new Set<string>();
-    return this.itineraires().map((it) => it.jours.map((j) => photoJour(it.destination, j.etapes.map((e) => e.passage_id), dejaVues)));
-  });
-  protected urlPhoto = urlPhoto;
 
   constructor() {
     effect(() => this.charger(Number(this.id()))); // → recharge si l'URL change d'identifiant
-  }
-
-  protected photoDuJour(itineraire: number, jour: number): Photo | null {
-    return this.photosJours()[itineraire]?.[jour] ?? null;
   }
 
   protected coutJour(jour: JourItineraire): number {
@@ -106,7 +98,25 @@ export class DossierVoyage {
     return date.toISOString();
   }
 
+  protected genererItineraire(): void {
+    const voyage = this.voyage();
+    if (!voyage || this.generation()) return;
+    this.generation.set(true);
+    this.erreurGeneration.set(null);
+    this.voyagesService.genererItineraire(voyage.id).subscribe({
+      next: (complet) => {
+        this.generation.set(false);
+        if (this.voyage()?.id === complet.id) this.voyage.set(complet); // → l'utilisateur a pu ouvrir un autre voyage
+      },
+      error: (e) => {
+        this.generation.set(false);
+        this.erreurGeneration.set(messageErreur(e));
+      },
+    });
+  }
+
   private charger(id: number): void {
+    this.erreurGeneration.set(null);
     this.chargement.set(true);
     this.introuvable.set(false);
     this.voyagesService.obtenir(id).subscribe({
