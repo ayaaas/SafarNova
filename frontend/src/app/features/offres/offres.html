@@ -1,0 +1,108 @@
+<div class="page">
+  <header class="entete-page">
+    <div>
+      <h1>Offres</h1>
+      <p class="sous-titre">Hébergements, transports et activités de l'agence, avec les places restantes à vos dates.</p>
+    </div>
+  </header>
+
+  <form class="carte recherche" #formulaire="ngForm" (ngSubmit)="rechercher()">
+    @if (voyages().length) {
+      <div class="raccourcis">
+        <span class="muet">Reprendre les dates d'un voyage :</span>
+        @for (v of voyages(); track v.id) { <button mat-stroked-button type="button" (click)="remplirDepuis(v)">{{ v.titre }}</button> }
+      </div>
+    }
+    <mat-button-toggle-group name="type" [(ngModel)]="criteres.type_offre" (change)="ajusterFin()" aria-label="Type d'offre">
+      @for (t of types; track t[0]) {
+        <mat-button-toggle [value]="t[0]"><mat-icon>{{ t[1].icone }}</mat-icon> {{ t[1].libelle }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    <div class="champs">
+      <mat-form-field appearance="outline">
+        <mat-label>Destination</mat-label>
+        <mat-select name="destination" [(ngModel)]="criteres.destination">
+          @for (d of destinations; track d[0]) { <mat-option [value]="d[0]">{{ d[1] }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ criteres.type_offre === 'activite' ? 'Date' : criteres.type_offre === 'transport' ? 'Aller' : 'Arrivée' }}</mat-label>
+        <input matInput type="date" name="debut" [(ngModel)]="criteres.date_debut" (ngModelChange)="ajusterFin()" required [min]="aujourdhui" />
+      </mat-form-field>
+      @if (criteres.type_offre !== 'activite') {
+        <mat-form-field appearance="outline">
+          <mat-label>{{ criteres.type_offre === 'transport' ? 'Retour' : 'Départ' }}</mat-label>
+          <input matInput type="date" name="fin" [(ngModel)]="criteres.date_fin" required [min]="criteres.date_debut" />
+        </mat-form-field>
+      }
+      <mat-form-field appearance="outline">
+        <mat-label>Voyageurs</mat-label>
+        <input matInput type="number" name="voyageurs" [(ngModel)]="criteres.nb_voyageurs" required min="1" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Prix maximum</mat-label>
+        <input matInput type="number" name="prix" [(ngModel)]="criteres.prix_max" min="0" />
+        <span matTextSuffix>MAD</span>
+        <mat-hint>{{ criteres.type_offre === 'hebergement' ? 'par nuit' : 'par personne' }}</mat-hint>
+      </mat-form-field>
+    </div>
+    <button mat-flat-button type="submit" [disabled]="formulaire.invalid || chargement()"><mat-icon>search</mat-icon> Rechercher</button>
+  </form>
+
+  @if (creee(); as c) {
+    <div class="reussite" role="status">
+      <mat-icon>check_circle</mat-icon>
+      <span>Réservation {{ c.reference_reservation }} confirmée : <strong>{{ c.titre }}</strong>, {{ c.montant_mad | mad }}.</span>
+      <a mat-button routerLink="/voyages">Voir mes voyages</a>
+    </div>
+  }
+  @if (chargement()) { <mat-progress-bar mode="indeterminate" /> }
+  @if (erreur()) { <div class="erreur-page" role="alert"><mat-icon>error</mat-icon> {{ erreur() }}</div> }
+
+  @if (recherche(); as r) {
+    <h2 class="titre-resultats">
+      {{ nbDisponibles() }} offre(s) disponible(s) à {{ nomsDestinations[r.destination] }},
+      @if (r.date_fin === r.date_debut) { le {{ r.date_debut | date: 'd MMMM' }} } @else { du {{ r.date_debut | date: 'd MMM' }} au {{ r.date_fin | date: 'd MMM' }} }
+    </h2>
+    <ul class="resultats">
+      @for (o of offres(); track o.reference) {
+        <li class="offre" [class.complete]="!o.disponible">
+          <mat-icon class="icone">{{ typesOffre[o.type_offre]?.icone }}</mat-icon>
+          <div class="texte">
+            <strong>{{ o.titre }}</strong>
+            <span class="code">{{ o.reference }}</span>
+            @if (o.disponible) {
+              <span class="muet">{{ o.capacite_restante }} {{ o.unite === 'nuit' ? 'chambre(s)' : 'place(s)' }} restante(s)</span>
+            } @else {
+              <span class="pastille neutre">{{ o.capacite_restante ? 'Plus assez de places' : 'Complet' }}</span>
+            }
+          </div>
+          <div class="prix">
+            <strong>{{ total(o, r) | mad }}</strong>
+            <span class="muet">{{ o.tarif_mad | mad }} par {{ o.unite }}</span>
+          </div>
+          @if (auth.aLeRole('voyageur')) {
+            <button mat-stroked-button type="button" [disabled]="!o.disponible || choisie() === o.reference" (click)="choisir(o.reference)">Réserver</button>
+          }
+          @if (choisie() === o.reference) {
+            <section class="recapitulatif" aria-label="Récapitulatif">
+              <p>
+                @if (r.date_fin === r.date_debut) { Le {{ r.date_debut | date: 'd MMMM y' }}, } @else { Du {{ r.date_debut | date: 'd MMMM' }} au {{ r.date_fin | date: 'd MMMM y' }}, }
+                {{ calcul(o, r) }}. Total : <strong>{{ total(o, r) | mad }}</strong>
+              </p>
+              <p class="muet">Annulation gratuite à plus de 7 jours du début, puis 20 % du montant. Aucun remboursement après le début.</p>
+              @if (erreurReservation()) { <p class="erreur-page" role="alert"><mat-icon>error</mat-icon> {{ erreurReservation() }}</p> }
+              <div class="boutons">
+                <button mat-flat-button type="button" [disabled]="envoi()" (click)="reserver(o, r)">Confirmer la réservation</button>
+                <button mat-button type="button" [disabled]="envoi()" (click)="choisir(null)">Fermer</button>
+              </div>
+            </section>
+          }
+        </li>
+      } @empty {
+        <li class="vide"><mat-icon>search_off</mat-icon><p>Aucune offre pour ces critères. Essayez un prix plus élevé ou un groupe plus petit.</p></li>
+      }
+    </ul>
+  }
+</div>
