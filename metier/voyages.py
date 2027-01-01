@@ -13,6 +13,7 @@ from db.models_voyage import (Destination, EtapeItineraire, ItineraireVoyage, Pr
 from metier import ErreurMetier
 from shared.schemas import Itineraire
 
+DUREE_MAXIMALE = 60  # → jours
 CHAMPS_PREFERENCES = ("centres_interet", "rythme", "mobilite_reduite", "composition_groupe", "budget_max_mad")
 
 
@@ -129,6 +130,75 @@ def lister_reservations(db: Session, voyageur: Voyageur, voyage_id: Optional[int
         requete = requete.where(Reservation.voyage_id == obtenir_voyage(db, voyage_id, voyageur).id)
     requete = _dans_la_periode(requete, Reservation, debut, fin)
     return list(db.scalars(requete.order_by(Reservation.date_debut, Reservation.reference)))
+
+
+# --- Création d'un voyage ---
+
+def titre_par_defaut(db: Session, destination: str, debut: date, fin: date) -> str:
+    jours = (fin - debut).days + 1
+    return f"{db.get(Destination, destination).nom} — {jours} jour{'s' if jours > 1 else ''}"
+
+
+def villes(db: Session, voyage: Voyage) -> set[str]:
+    """Villes du voyage : sa destination, celles de ses itinéraires et celles de son titre (« Fès et Chefchaouen »)."""
+    titre = voyage.titre.lower()
+    nommees = {d.id for d in db.scalars(select(Destination)) if d.nom.lower() in titre}
+    return {voyage.destination_id, *(i.destination_id for i in voyage.itineraires), *nommees}
+
+
+def est_libre(voyage: Voyage) -> bool:
+    """Sans budget ni itinéraire : ses dates peuvent suivre les réservations ou un voyage plus complet."""
+    return voyage.budget_mad is None and not voyage.itineraires
+
+
+def voyage_aux_dates(db: Session, voyageur: Voyageur, destination: str, debut: date, fin: date) -> Optional[Voyage]:
+    """Voyage du voyageur vers cette destination qui contient ces dates."""
+    return db.scalar(select(Voyage).where(Voyage.voyageur_id == voyageur.id, Voyage.destination_id == destination,
+                                          Voyage.date_debut <= debut, Voyage.date_fin >= fin).order_by(Voyage.id))
+
+
+def verifier_nouveau_voyage(db: Session, destination: str, debut: date, fin: date, nb_voyageurs: int,
+                            budget_mad: Optional[float]) -> None:
+    if db.get(Destination, destination) is None:
+        raise ErreurMetier("DESTINATION_INCONNUE", f"Destination inconnue : {destination}.")
+    if debut < date.today():
+        raise ErreurMetier("DATES_INVALIDES", "La date de départ est déjà passée.")
+    if fin < debut:
+        raise ErreurMetier("DATES_INVALIDES", "La date de retour est avant la date de départ.")
+    if (fin - debut).days >= DUREE_MAXIMALE:
+        raise ErreurMetier("DATES_INVALIDES", f"Un voyage dure au plus {DUREE_MAXIMALE} jours.")
+    if nb_voyageurs < 1:
+        raise ErreurMetier("PARAMETRE_INVALIDE", "Le nombre de voyageurs doit être au moins 1.")
+    if budget_mad is not None and budget_mad <= 0:
+        raise ErreurMetier("PARAMETRE_INVALIDE", "Le budget doit être supérieur à 0.")
+
+
+def creer_voyage(db: Session, voyageur: Voyageur, destination: str, debut: date, fin: date, nb_voyageurs: int,
+                 budget_mad: Optional[float] = None, titre: Optional[str] = None,
+                 itineraire: Optional[Itineraire] = None) -> Voyage:
+    """Crée le voyage et y range les réservations déjà faites à ces dates vers cette destination."""
+    destination = destination.strip().lower()
+    verifier_nouveau_voyage(db, destination, debut, fin, nb_voyageurs, budget_mad)
+    if itineraire is not None and len(itineraire.jours) > (fin - debut).days + 1:
+        raise ErreurMetier("DATES_INVALIDES", f"Le programme dure {len(itineraire.jours)} jours : choisissez un séjour aussi long.")
+    # Un voyage ouvert par une réservation à ces dates est complété, pas doublé
+    voyage = next((v for v in db.scalars(select(Voyage).where(
+        Voyage.voyageur_id == voyageur.id, Voyage.destination_id == destination, Voyage.date_debut >= debut,
+        Voyage.date_fin <= fin).order_by(Voyage.id)) if est_libre(v)), None) or Voyage(voyageur_id=voyageur.id, destination_id=destination)
+    voyage.date_debut, voyage.date_fin, voyage.nb_voyageurs, voyage.budget_mad = debut, fin, nb_voyageurs, budget_mad
+    voyage.titre = (titre or "").strip() or titre_par_defaut(db, destination, debut, fin)
+    db.add(voyage)
+    db.flush()
+    for r in db.scalars(select(Reservation).where(Reservation.voyageur_id == voyageur.id, Reservation.voyage_id.is_(None),
+                                                  Reservation.statut == "confirmee", Reservation.date_debut >= debut,
+                                                  Reservation.date_fin <= fin)):
+        if r.offre.destination_id == destination:
+            r.voyage_id = voyage.id
+    if itineraire is not None:
+        return enregistrer_itineraire(db, voyage, itineraire)  # → enregistre tout ensemble
+    db.commit()
+    db.refresh(voyage)
+    return voyage
 
 
 # --- Enregistrement d'un itinéraire ---

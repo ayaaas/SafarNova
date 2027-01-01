@@ -4,7 +4,7 @@ utilisateur_id vient toujours de la session du backend, jamais du modèle.
 Avec simuler=True, toutes les règles sont vérifiées et le résultat est calculé, mais rien n'est enregistré :
 l'agent s'en sert pour présenter une action avant de demander la confirmation.
 """
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Optional
 
 from sqlalchemy import select
@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from db.models_voyage import Offre, Reservation, Voyage, Voyageur
 from metier import ErreurMetier
 from metier.budget import calculer_frais_annulation, montant_offre
+from metier import voyages as dossiers
 from metier.disponibilites import verifier_dates, verifier_disponibilite, verifier_nb_voyageurs
 
 
@@ -39,11 +40,51 @@ def _nouvelle_reference(db: Session) -> str:
 
 
 def _trouver_voyage(db: Session, voyageur: Voyageur, offre: Offre, debut: date, fin: date) -> Optional[Voyage]:
-    """Dossier du voyageur qui contient ces dates (de préférence avec la même destination)."""
+    """Voyage du voyageur qui contient ces dates et passe par la ville de l'offre."""
     voyages = list(db.scalars(select(Voyage).where(
         Voyage.voyageur_id == voyageur.id, Voyage.date_debut <= debut, Voyage.date_fin >= fin
     ).order_by(Voyage.id)))
-    return next((v for v in voyages if v.destination_id == offre.destination_id), voyages[0] if voyages else None)
+    return next((v for v in voyages if v.destination_id == offre.destination_id),
+                next((v for v in voyages if offre.destination_id in dossiers.villes(db, v)), None))
+
+
+def _changer_dates(db: Session, voyage: Voyage, debut: date, fin: date) -> Voyage:
+    automatique = voyage.titre == dossiers.titre_par_defaut(db, voyage.destination_id, voyage.date_debut, voyage.date_fin)
+    voyage.date_debut, voyage.date_fin = debut, fin
+    if automatique:
+        voyage.titre = dossiers.titre_par_defaut(db, voyage.destination_id, debut, fin)
+    return voyage
+
+
+def _ouvrir_voyage(db: Session, voyageur: Voyageur, offre: Offre, debut: date, fin: date, nb: int) -> Voyage:
+    """Aucun voyage vers cette ville à ces dates : on prolonge celui qui touche ces dates, sinon on en crée un."""
+    for v in db.scalars(select(Voyage).where(
+            Voyage.voyageur_id == voyageur.id, Voyage.destination_id == offre.destination_id,
+            Voyage.date_debut <= fin + timedelta(days=1), Voyage.date_fin >= debut - timedelta(days=1)).order_by(Voyage.id)):
+        premier, dernier = min(v.date_debut, debut), max(v.date_fin, fin)
+        if dossiers.est_libre(v) and (dernier - premier).days < dossiers.DUREE_MAXIMALE:
+            return _changer_dates(db, v, premier, dernier)
+    voyage = Voyage(voyageur_id=voyageur.id, destination_id=offre.destination_id, date_debut=debut, date_fin=fin,
+                    titre=dossiers.titre_par_defaut(db, offre.destination_id, debut, fin), nb_voyageurs=nb, budget_mad=None)
+    db.add(voyage)
+    db.flush()
+    return voyage
+
+
+def ranger_reservations(db: Session) -> int:
+    """Remet dans un voyage de leur ville les réservations mal rangées ou sans voyage. Renvoie leur nombre."""
+    deplacees = 0
+    for r in db.scalars(select(Reservation).where(Reservation.statut == "confirmee").order_by(Reservation.date_debut,
+                                                                                            Reservation.reference)):
+        if r.voyage is not None and r.offre.destination_id in dossiers.villes(db, r.voyage):
+            continue
+        voyage = (_trouver_voyage(db, r.voyageur, r.offre, r.date_debut, r.date_fin)
+                  or _ouvrir_voyage(db, r.voyageur, r.offre, r.date_debut, r.date_fin, r.nb_voyageurs))
+        r.voyage = voyage
+        db.flush()
+        deplacees += 1
+    db.commit()
+    return deplacees
 
 
 def _verifier_budget(db: Session, voyage: Optional[Voyage], montant: float, ignorer: Optional[str] = None) -> None:
@@ -89,9 +130,10 @@ def creer_reservation(db: Session, utilisateur_id: int, reference_offre: str, da
     montant = montant_offre(offre.type_offre, offre.tarif_mad, date_debut, date_fin, nb_voyageurs)
     voyage = _trouver_voyage(db, voyageur, offre, date_debut, date_fin)
     _verifier_budget(db, voyage, montant)
+    voyage = voyage or _ouvrir_voyage(db, voyageur, offre, date_debut, date_fin, nb_voyageurs)
 
     reservation = Reservation(
-        reference=_nouvelle_reference(db), voyageur_id=voyageur.id, voyage_id=voyage.id if voyage else None,
+        reference=_nouvelle_reference(db), voyageur_id=voyageur.id, voyage_id=voyage.id,
         offre_reference=offre.reference, date_debut=date_debut, date_fin=date_fin,
         nb_voyageurs=nb_voyageurs, montant_mad=montant, frais_annulation_mad=0, statut="confirmee")
     db.add(reservation)
@@ -118,10 +160,15 @@ def modifier_reservation(db: Session, utilisateur_id: int, reference: str, date_
     montant = montant_offre(offre.type_offre, offre.tarif_mad, debut, fin, nb)
     voyage = _trouver_voyage(db, reservation.voyageur, offre, debut, fin)
     _verifier_budget(db, voyage, montant, ignorer=reservation.reference)
+    if voyage is None:
+        actuel = reservation.voyage
+        seule = actuel is not None and dossiers.est_libre(actuel) and all(r is reservation for r in actuel.reservations)
+        voyage = (_changer_dates(db, actuel, debut, fin) if seule                # → le voyage suit son unique réservation
+                  else _ouvrir_voyage(db, reservation.voyageur, offre, debut, fin, nb))
 
     reservation.date_debut, reservation.date_fin, reservation.nb_voyageurs = debut, fin, nb
     reservation.montant_mad = montant
-    reservation.voyage_id = voyage.id if voyage else None
+    reservation.voyage_id = voyage.id
     return _terminer(db, reservation, simuler)
 
 

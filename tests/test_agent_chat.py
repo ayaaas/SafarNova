@@ -126,7 +126,7 @@ def test_recherche_par_mcp_et_journal(api, modele):
 
 def test_outils_sans_identite(api, modele):
     dire(api, modele, "Bonjour", "Bonjour !")
-    assert len(modele.outils) == 10 and {"rechercher_offres", "consulter_voyages", "gerer_reservation"} <= set(modele.outils)
+    assert len(modele.outils) == 11 and {"rechercher_offres", "consulter_voyages", "gerer_reservation"} <= set(modele.outils)
     for outil in modele.outils.values():
         assert not any("utilisateur" in nom for nom in outil.args), outil.name
 
@@ -273,7 +273,7 @@ def test_serveur_mcp_arrete(api, modele, sessions, monkeypatch, url_mcp):
     panne = decider(api, proposition)
     assert (panne.status_code, panne.json()["code"]) == (503, "mcp_indisponible")
     reponse = dire(api, modele, "Un hôtel ?", [RECHERCHE], "Le service est indisponible.")
-    assert "indisponible en ce moment" in modele.recus[-1][0].content and len(modele.outils) == 7
+    assert "indisponible en ce moment" in modele.recus[-1][0].content and len(modele.outils) == 8
     assert reponse["outils_appeles"][0]["statut"] == "erreur"
     monkeypatch.setenv("MCP_URL", url_mcp)
     assert decider(api, proposition).status_code == 200 and nb_reservations(sessions) == 21      # → on peut réessayer

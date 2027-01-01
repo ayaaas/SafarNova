@@ -117,5 +117,12 @@ def construire_outils(db: Session, utilisateur_id: int, preferences: dict, tour:
         """Calcule les frais si une réservation était annulée aujourd'hui, sans l'annuler."""
         return {"ok": True, **reservations.estimer_annulation(db, utilisateur_id, reference_reservation)}
 
+    @tool
+    def enregistrer_voyage(date_debut: date, nb_voyageurs: Annotated[int, Field(ge=1, le=50)],
+                           budget_mad: Optional[float] = None) -> dict:
+        """Enregistre le programme actuel dans « Mes voyages », quand le voyageur le valide. Le voyageur confirme ensuite."""
+        raise ErreurMetier("ACTION_REFUSEE", "Cet enregistrement passe par la confirmation du voyageur.")  # → voir agent.executer
+
     return {o.name: o for o in (consulter_guides, suggerer_destinations, expliquer_conditions, generer_itineraire,
-                                modifier_itineraire, calculer_budget_voyage, calculer_frais_annulation)}
+                                modifier_itineraire, calculer_budget_voyage, calculer_frais_annulation,
+                                enregistrer_voyage)}
