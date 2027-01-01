@@ -21,14 +21,14 @@ interface EntreeMenu {
   roles: Role[];
 }
 
-/** Menu par rôle. À l'intégration, décommenter les entrées des écrans de B. */
+/** Menu par rôle. */
 const MENU: EntreeMenu[] = [
   { libelle: 'Mes voyages', icone: 'luggage', lien: '/voyages', roles: ['voyageur'] },
   { libelle: 'Dossiers voyageurs', icone: 'folder_shared', lien: '/voyages', roles: ['conseiller'] },
-  // { libelle: 'Assistant', icone: 'forum', lien: '/assistant', roles: ['voyageur'] },
-  // { libelle: 'Offres', icone: 'travel_explore', lien: '/offres', roles: ['voyageur', 'conseiller'] },
-  // { libelle: 'Préférences', icone: 'tune', lien: '/preferences', roles: ['voyageur'] },
-  // { libelle: 'Espace conseiller', icone: 'support_agent', lien: '/conseiller', roles: ['conseiller'] },
+  { libelle: 'Assistant', icone: 'forum', lien: '/assistant', roles: ['voyageur'] },
+  { libelle: 'Offres', icone: 'travel_explore', lien: '/offres', roles: ['voyageur', 'conseiller'] },
+  { libelle: 'Préférences', icone: 'tune', lien: '/preferences', roles: ['voyageur'] },
+  { libelle: 'Espace conseiller', icone: 'support_agent', lien: '/conseiller', roles: ['conseiller'] },
   { libelle: 'Documents', icone: 'library_books', lien: '/admin/documents', roles: ['admin'] },
   { libelle: 'Comptes', icone: 'manage_accounts', lien: '/admin/comptes', roles: ['admin'] },
   { libelle: "Journal de l'agent", icone: 'receipt_long', lien: '/admin/journal', roles: ['admin'] },

@@ -1,0 +1,187 @@
+<div class="page">
+  <header class="entete-page">
+    <div>
+      <h1>Espace conseiller</h1>
+      <p class="sous-titre">Les dossiers qui demandent votre attention et le catalogue de l'agence.</p>
+    </div>
+  </header>
+
+  <mat-tab-group animationDuration="150ms">
+    <mat-tab [label]="'Dossiers à suivre' + (voyages() ? ' (' + dossiers().length + ')' : '')">
+      <div class="onglet">
+        @if (erreurVoyages()) {
+          <div class="erreur-page"><mat-icon>error</mat-icon> {{ erreurVoyages() }}</div>
+        } @else if (!voyages()) {
+          <mat-progress-bar mode="indeterminate" />
+        } @else {
+          <ul class="dossiers">
+            @for (d of dossiers(); track d.voyage.id) {
+              <li>
+                <a [routerLink]="['/voyages', d.voyage.id]">
+                  <div>
+                    <strong>{{ d.voyage.titre }}</strong>
+                    <span class="muet">{{ d.voyage.voyageur }}, du {{ d.voyage.date_debut | date: 'd MMM' }} au {{ d.voyage.date_fin | date: 'd MMM y' }}</span>
+                  </div>
+                  <div class="raisons">
+                    @for (raison of d.raisons; track raison) { <span class="pastille alerte">{{ raison }}</span> }
+                  </div>
+                  <span class="montant">{{ d.voyage.cout_total_mad | mad }} <span class="muet">sur {{ d.voyage.budget_mad | mad }}</span></span>
+                  <mat-icon>chevron_right</mat-icon>
+                </a>
+              </li>
+            } @empty {
+              <li class="vide"><mat-icon>task_alt</mat-icon><p>Aucun dossier à suivre : pas de départ proche, de dossier vide ni de budget presque atteint.</p></li>
+            }
+          </ul>
+        }
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Offres et capacités">
+      <div class="onglet">
+        <div class="grille-filtres filtres">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Type</mat-label>
+            <mat-select [ngModel]="filtreType()" (ngModelChange)="filtreType.set($event)">
+              <mat-option value="">Tous</mat-option>
+              @for (t of types; track t[0]) { <mat-option [value]="t[0]">{{ t[1].libelle }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Destination</mat-label>
+            <mat-select [ngModel]="filtreDestination()" (ngModelChange)="filtreDestination.set($event)">
+              <mat-option value="">Toutes</mat-option>
+              @for (d of destinations; track d[0]) { <mat-option [value]="d[0]">{{ d[1] }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="texte">
+            <mat-icon matPrefix>search</mat-icon>
+            <mat-label>Nom ou référence</mat-label>
+            <input matInput [ngModel]="texte()" (ngModelChange)="texte.set($event)" />
+          </mat-form-field>
+          <button mat-flat-button type="button" (click)="formulaireOuvert.set(!formulaireOuvert())">
+            <mat-icon>{{ formulaireOuvert() ? 'close' : 'add' }}</mat-icon> {{ formulaireOuvert() ? 'Fermer' : 'Nouvelle offre' }}
+          </button>
+        </div>
+
+        @if (formulaireOuvert()) {
+          <form class="carte creation" #formulaire="ngForm" (ngSubmit)="creer()">
+            <h2>Nouvelle offre</h2>
+            <div class="champs">
+              <mat-form-field appearance="outline">
+                <mat-label>Type</mat-label>
+                <mat-select name="type" [(ngModel)]="nouvelle.type_offre">
+                  @for (t of types; track t[0]) { <mat-option [value]="t[0]">{{ t[1].libelle }}</mat-option> }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Destination</mat-label>
+                <mat-select name="destination" [(ngModel)]="nouvelle.destination">
+                  @for (d of destinations; track d[0]) { <mat-option [value]="d[0]">{{ d[1] }}</mat-option> }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="large">
+                <mat-label>Nom</mat-label>
+                <input matInput name="titre" [(ngModel)]="nouvelle.titre" required minlength="3" maxlength="160" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>{{ nouvelle.type_offre === 'hebergement' ? 'Tarif par nuit' : 'Tarif par personne' }}</mat-label>
+                <input matInput type="number" name="tarif" [(ngModel)]="nouvelle.tarif_mad" required min="1" />
+                <span matTextSuffix>MAD</span>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>{{ nouvelle.type_offre === 'hebergement' ? 'Chambres' : 'Places' }}</mat-label>
+                <input matInput type="number" name="capacite" [(ngModel)]="nouvelle.capacite" required min="1" />
+              </mat-form-field>
+              @if (nouvelle.type_offre === 'hebergement') {
+                <mat-form-field appearance="outline">
+                  <mat-label>Personnes par chambre</mat-label>
+                  <input matInput type="number" name="personnes" [(ngModel)]="nouvelle.personnes_max" required min="1" />
+                </mat-form-field>
+              }
+              <mat-form-field appearance="outline" class="large">
+                <mat-label>Description</mat-label>
+                <input matInput name="description" [(ngModel)]="nouvelle.description" />
+              </mat-form-field>
+            </div>
+            <mat-slide-toggle name="pmr" [(ngModel)]="nouvelle.accessible_pmr">Accessible aux personnes à mobilité réduite</mat-slide-toggle>
+            @if (erreurCreation()) { <p class="erreur-page" role="alert"><mat-icon>error</mat-icon> {{ erreurCreation() }}</p> }
+            <div class="pied"><button mat-flat-button type="submit" [disabled]="formulaire.invalid || envoi()">Créer l'offre</button></div>
+          </form>
+        }
+
+        @if (erreurOffres()) {
+          <div class="erreur-page"><mat-icon>error</mat-icon> {{ erreurOffres() }}</div>
+        } @else if (!offres()) {
+          <mat-progress-bar mode="indeterminate" />
+        } @else {
+          <div class="tableau">
+            <table mat-table [dataSource]="visibles()">
+              <ng-container matColumnDef="offre">
+                <th mat-header-cell *matHeaderCellDef>Offre</th>
+                <td mat-cell *matCellDef="let o">
+                  <div class="offre" [class.retiree]="!o.actif">
+                    <mat-icon>{{ typesOffre[o.type_offre]?.icone }}</mat-icon>
+                    <div><strong>{{ o.titre }}</strong><br /><span class="code">{{ o.reference }}</span></div>
+                  </div>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="destination">
+                <th mat-header-cell *matHeaderCellDef>Destination</th>
+                <td mat-cell *matCellDef="let o">{{ nomsDestinations[o.destination] ?? o.destination }}</td>
+              </ng-container>
+              <ng-container matColumnDef="tarif">
+                <th mat-header-cell *matHeaderCellDef>Tarif</th>
+                <td mat-cell *matCellDef="let o">
+                  @if (edition() === o.reference) {
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="nombre">
+                      <input matInput type="number" min="1" [(ngModel)]="tarif" aria-label="Tarif en MAD" />
+                    </mat-form-field>
+                  } @else {
+                    {{ o.tarif_mad | mad }} <span class="muet">par {{ o.unite }}</span>
+                  }
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="capacite">
+                <th mat-header-cell *matHeaderCellDef>Capacité</th>
+                <td mat-cell *matCellDef="let o">
+                  @if (edition() === o.reference) {
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="nombre">
+                      <input matInput type="number" min="0" [(ngModel)]="capacite" aria-label="Capacité" />
+                    </mat-form-field>
+                  } @else {
+                    {{ o.capacite }} {{ o.type_offre === 'hebergement' ? 'chambres' : 'places' }}
+                  }
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="actif">
+                <th mat-header-cell *matHeaderCellDef class="nowrap">En vente</th>
+                <td mat-cell *matCellDef="let o">
+                  <mat-slide-toggle [checked]="o.actif" [attr.aria-label]="'En vente : ' + o.titre"
+                                    (change)="modifier(o, { actif: $event.checked }, o.titre + ($event.checked ? ' est de nouveau en vente' : ' est retirée de la vente'))" />
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let o">
+                  @if (edition() === o.reference) {
+                    <div class="actions">
+                      <button mat-flat-button type="button" [disabled]="!(tarif > 0) || capacite === null || capacite < 0"
+                              (click)="modifier(o, { tarif_mad: tarif, capacite: capacite }, o.titre + ' est à jour')">Enregistrer</button>
+                      <button mat-button type="button" (click)="edition.set(null)">Annuler</button>
+                    </div>
+                  } @else {
+                    <button mat-button type="button" (click)="editer(o)">Modifier</button>
+                  }
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="colonnes"></tr>
+              <tr mat-row *matRowDef="let o; columns: colonnes"></tr>
+              <tr class="mat-row" *matNoDataRow><td class="vide" [attr.colspan]="colonnes.length">Aucune offre ne correspond à ces filtres.</td></tr>
+            </table>
+          </div>
+        }
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

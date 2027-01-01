@@ -12,7 +12,7 @@ langchain-community
 langchain-text-splitters
 langgraph
 langchain-mcp-adapters
-mcp
+mcp<2
 langchain-groq
 langchain-mistralai
 langchain-google-genai

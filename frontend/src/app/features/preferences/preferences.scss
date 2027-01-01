@@ -1,0 +1,8 @@
+.page { max-width: 820px; }
+.carte { display: grid; gap: 28px; }
+section { display: grid; gap: 14px; justify-items: start; }
+h2 { margin: 0; }
+.ajout { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 12px; width: 100%; }
+.pied { display: flex; justify-content: flex-end; }
+.erreur-page { margin: 0; }

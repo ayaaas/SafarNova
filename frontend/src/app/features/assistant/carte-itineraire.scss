@@ -1,0 +1,14 @@
+.itineraire { border: 1px solid var(--sn-bord); border-radius: var(--sn-rayon); padding: 16px; background: #fff; }
+h2 { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; margin: 0 0 8px; }
+h2 .mat-icon { color: var(--sn-ocean); }
+h3 { font-size: 1rem; margin: 0 0 6px; }
+.avertissement { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; font-size: .875rem; color: var(--sn-alerte); }
+.avertissement .mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; }
+ol, ul { list-style: none; margin: 0; padding: 0; }
+.jours > li { padding: 12px 0; border-top: 1px solid var(--sn-bord); }
+.etapes { display: grid; gap: 10px; }
+.etapes li { display: grid; gap: 3px; justify-items: start; }
+.enregistrer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--sn-bord); padding-top: 14px; }
+.enregistrer mat-form-field { flex: 1 1 240px; }
+.pastille .mat-icon { font-size: 14px; width: 14px; height: 14px; }
+.erreur-page { margin: 12px 0 0; }

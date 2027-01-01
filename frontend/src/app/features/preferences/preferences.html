@@ -1,0 +1,64 @@
+<div class="page">
+  <header class="entete-page">
+    <div>
+      <h1>Préférences</h1>
+      <p class="sous-titre">L'assistant s'en sert pour choisir vos destinations et composer vos itinéraires.</p>
+    </div>
+  </header>
+
+  @if (preferences(); as p) {
+    <form class="carte" #formulaire="ngForm" (ngSubmit)="enregistrer()">
+      <section>
+        <h2>Centres d'intérêt</h2>
+        <mat-chip-listbox multiple name="interets" [(ngModel)]="p.centres_interet" aria-label="Centres d'intérêt">
+          @for (interet of interets(); track interet) { <mat-chip-option [value]="interet">{{ interet }}</mat-chip-option> }
+        </mat-chip-listbox>
+        <div class="ajout">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Autre centre d'intérêt</mat-label>
+            <input matInput name="autre" maxlength="40" [(ngModel)]="autre" (keydown.enter)="$event.preventDefault(); ajouterInteret()" />
+          </mat-form-field>
+          <button mat-stroked-button type="button" [disabled]="!autre.trim()" (click)="ajouterInteret()">Ajouter</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Rythme des journées</h2>
+        <mat-button-toggle-group name="rythme" [(ngModel)]="p.rythme" aria-label="Rythme des journées">
+          <mat-button-toggle value="calme">Calme</mat-button-toggle>
+          <mat-button-toggle value="modere">Modéré</mat-button-toggle>
+          <mat-button-toggle value="soutenu">Soutenu</mat-button-toggle>
+        </mat-button-toggle-group>
+        <mat-slide-toggle name="pmr" [(ngModel)]="p.mobilite_reduite">Une personne du groupe est à mobilité réduite</mat-slide-toggle>
+      </section>
+
+      <section>
+        <h2>Voyage</h2>
+        <div class="champs">
+          <mat-form-field appearance="outline">
+            <mat-label>Ville de départ</mat-label>
+            <input matInput name="ville" [(ngModel)]="p.ville_depart" required minlength="2" maxlength="60" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Composition du groupe</mat-label>
+            <input matInput name="groupe" [(ngModel)]="p.composition_groupe" maxlength="120" placeholder="2 adultes et 1 enfant" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Budget maximum</mat-label>
+            <input matInput type="number" name="budget" [(ngModel)]="p.budget_max_mad" min="0" />
+            <span matTextSuffix>MAD</span>
+          </mat-form-field>
+        </div>
+      </section>
+
+      @if (erreur()) { <p class="erreur-page" role="alert"><mat-icon>error</mat-icon> {{ erreur() }}</p> }
+      <div class="pied">
+        <button mat-flat-button type="submit" [disabled]="formulaire.invalid || envoi()">Enregistrer les préférences</button>
+      </div>
+    </form>
+  } @else if (erreur()) {
+    <div class="erreur-page"><mat-icon>error</mat-icon> {{ erreur() }}</div>
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>
