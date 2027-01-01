@@ -1,0 +1,73 @@
+<div class="page">
+  <header class="entete-page">
+    <div>
+      <h1>Journal de l'agent</h1>
+      <p class="sous-titre">Chaque outil appelé par l'assistant, avec ses paramètres et son résultat. Les écritures n'ont lieu qu'après confirmation du voyageur.</p>
+    </div>
+    @if (mocks) {
+      <span class="pastille alerte">Données de démonstration</span>
+    }
+  </header>
+
+  <section class="chiffres">
+    <div><strong>{{ entrees().length }}</strong><span>appels d'outils</span></div>
+    <div><strong>{{ tauxSucces() }} %</strong><span>de succès</span></div>
+    <div><strong>{{ nbErreurs() }}</strong><span>erreurs gérées</span></div>
+    <div><strong>{{ nbEcritures() }}</strong><span>demandes d'écriture</span></div>
+  </section>
+
+  <div class="grille-filtres filtres">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Outil</mat-label>
+      <mat-select [ngModel]="filtreOutil()" (ngModelChange)="filtreOutil.set($event)">
+        <mat-option value="">Tous</mat-option>
+        @for (o of outils(); track o) { <mat-option [value]="o">{{ o }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Statut</mat-label>
+      <mat-select [ngModel]="filtreStatut()" (ngModelChange)="filtreStatut.set($event)">
+        <mat-option value="">Tous</mat-option>
+        <mat-option value="succes">Succès</mat-option>
+        <mat-option value="erreur">Erreur</mat-option>
+        <mat-option value="refuse">Refusé</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="recherche">
+      <mat-icon matPrefix>search</mat-icon>
+      <mat-label>Rechercher (utilisateur, référence…)</mat-label>
+      <input matInput [ngModel]="recherche()" (ngModelChange)="recherche.set($event)" />
+    </mat-form-field>
+  </div>
+
+  @if (chargement()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else if (erreur()) {
+    <div class="erreur-page"><mat-icon>error</mat-icon> {{ erreur() }}</div>
+  } @else if (!visibles().length) {
+    <div class="carte vide"><mat-icon>receipt_long</mat-icon><p>Aucun appel d'outil ne correspond.</p></div>
+  } @else {
+    <ol class="liste">
+      @for (e of visibles(); track e.id) {
+        <li class="entree" [class.ouverte]="ouverte() === e.id">
+          <button class="ligne" type="button" (click)="basculer(e.id)" [attr.aria-expanded]="ouverte() === e.id">
+            <span class="heure">{{ e.horodatage | date: 'd MMM, HH:mm' }}</span>
+            <span class="outil" [class.ecriture]="estEcriture(e.outil)">
+              <mat-icon>{{ estEcriture(e.outil) ? 'edit_note' : 'search' }}</mat-icon>{{ e.outil }}
+            </span>
+            <span class="resume">{{ e.resume_resultat }}</span>
+            <span class="qui">{{ nom(e.utilisateur_id) }} · conv. {{ e.conversation_id }}</span>
+            <span class="pastille" [class]="statut(e.statut).classe">{{ statut(e.statut).libelle }}</span>
+            <mat-icon class="chevron">expand_more</mat-icon>
+          </button>
+          @if (ouverte() === e.id) {
+            <div class="details">
+              <span class="muet">Paramètres transmis à l'outil</span>
+              <pre>{{ e.parametres | json }}</pre>
+            </div>
+          }
+        </li>
+      }
+    </ol>
+  }
+</div>
