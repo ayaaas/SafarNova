@@ -1,0 +1,93 @@
+<div class="page">
+  <header class="entete-page">
+    <div>
+      <h1>{{ auth.aLeRole('conseiller') ? 'Dossiers des voyageurs' : 'Mes voyages' }}</h1>
+      <p class="sous-titre">
+        @if (auth.aLeRole('conseiller')) {
+          Bonjour {{ auth.utilisateur()?.nom }} — les voyages de tous les voyageurs, avec leurs itinéraires, réservations et budgets.
+        } @else {
+          Bonjour {{ auth.utilisateur()?.nom }} — retrouvez ici vos itinéraires sourcés, vos réservations et votre budget.
+        }
+      </p>
+    </div>
+  </header>
+
+  @if (chargement()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else if (erreur()) {
+    <div class="erreur-page"><mat-icon>error</mat-icon> {{ erreur() }}</div>
+  } @else if (!voyages().length) {
+    <div class="carte vide">
+      <mat-icon>flight_takeoff</mat-icon>
+      <p>Aucun voyage pour le moment. Demandez un itinéraire à l'assistant pour commencer.</p>
+    </div>
+  } @else {
+    <section class="resume">
+      <div class="indicateur">
+        <mat-icon>event</mat-icon>
+        <div>
+          <span class="muet">Prochain départ</span>
+          @if (prochain(); as p) {
+            <strong>{{ joursAvant(p.date_debut) <= 0 ? 'En cours' : 'Dans ' + joursAvant(p.date_debut) + ' jour(s)' }}</strong>
+            <small>{{ p.titre }}</small>
+          } @else {
+            <strong>Aucun</strong>
+          }
+        </div>
+      </div>
+      <div class="indicateur">
+        <mat-icon>luggage</mat-icon>
+        <div><span class="muet">Voyages</span><strong>{{ voyages().length }}</strong><small>{{ aVenir().length }} à venir</small></div>
+      </div>
+      <div class="indicateur">
+        <mat-icon>confirmation_number</mat-icon>
+        <div><span class="muet">Réservations actives</span><strong>{{ nbReservations() }}</strong><small>hors annulations</small></div>
+      </div>
+      <div class="indicateur">
+        <mat-icon>payments</mat-icon>
+        <div><span class="muet">Total réservé</span><strong>{{ totalReserve() | mad }}</strong><small>tous voyages</small></div>
+      </div>
+    </section>
+
+    <section class="grille">
+      @for (v of voyages(); track v.id) {
+        <a class="voyage" [routerLink]="['/voyages', v.id]" [class]="'dest-' + v.destination">
+          <div class="bandeau">
+            <span class="destination">{{ destinations[v.destination] ?? v.destination }}</span>
+            @if (joursAvant(v.date_debut) > 0 && joursAvant(v.date_debut) <= 7) {
+              <span class="bientot">J-{{ joursAvant(v.date_debut) }}</span>
+            }
+          </div>
+          <div class="corps">
+            <h2>{{ v.titre }}</h2>
+            @if (auth.aLeRole('conseiller') && v.voyageur) {
+              <p class="qui"><mat-icon>person</mat-icon> {{ v.voyageur }}</p>
+            }
+            <p class="dates">
+              <mat-icon>calendar_today</mat-icon>
+              {{ v.date_debut | date: 'd MMM' }} → {{ v.date_fin | date: 'd MMM y' }} · {{ nbJours(v) }} jours
+              · <mat-icon>group</mat-icon> {{ v.nb_voyageurs }}
+            </p>
+
+            <div class="budget">
+              <div class="ligne"><span>{{ v.cout_total_mad | mad }}</span><span class="muet">sur {{ v.budget_mad | mad }}</span></div>
+              <mat-progress-bar mode="determinate" [value]="partBudget(v)" [class.depasse]="v.cout_total_mad > v.budget_mad" />
+            </div>
+
+            <div class="etats">
+              @if (joursItineraire(v)) {
+                <span class="pastille info"><mat-icon>route</mat-icon> Itinéraire de {{ joursItineraire(v) }} jours</span>
+              } @else {
+                <span class="pastille neutre"><mat-icon>route</mat-icon> Pas d'itinéraire</span>
+              }
+              <span class="pastille succes">{{ reservationsActives(v) }} réservation(s)</span>
+              @if (enAttente(v)) {
+                <span class="pastille alerte">{{ enAttente(v) }} en attente</span>
+              }
+            </div>
+          </div>
+        </a>
+      }
+    </section>
+  }
+</div>

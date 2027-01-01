@@ -1,0 +1,41 @@
+<mat-toolbar class="barre">
+  @if (mobile()) {
+    <button mat-icon-button (click)="nav.toggle()" aria-label="Ouvrir le menu"><mat-icon>menu</mat-icon></button>
+  }
+  <a class="marque" routerLink="/">
+    <span class="logo"><mat-icon>explore</mat-icon></span>
+    Safarnova
+  </a>
+  <span class="espace"></span>
+  @if (mocks) {
+    <span class="pastille alerte" matTooltip="Voyages et journal : données fictives en attendant l'API de la partie B">Données de démo</span>
+  }
+  @if (auth.utilisateur(); as moi) {
+    <div class="profil">
+      <span class="avatar">{{ initiales() }}</span>
+      <span class="identite">
+        <strong>{{ moi.nom }}</strong>
+        <small>{{ roles[moi.role] }}</small>
+      </span>
+    </div>
+  }
+  <button mat-icon-button (click)="auth.deconnecter()" matTooltip="Se déconnecter" aria-label="Se déconnecter">
+    <mat-icon>logout</mat-icon>
+  </button>
+</mat-toolbar>
+
+<mat-sidenav-container class="conteneur">
+  <mat-sidenav #nav [mode]="mobile() ? 'over' : 'side'" [opened]="!mobile()" class="menu">
+    <mat-nav-list>
+      @for (entree of menu(); track entree.lien + entree.libelle) {
+        <a mat-list-item [routerLink]="entree.lien" routerLinkActive="actif" (click)="mobile() && nav.close()">
+          <mat-icon matListItemIcon>{{ entree.icone }}</mat-icon>
+          <span matListItemTitle>{{ entree.libelle }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>

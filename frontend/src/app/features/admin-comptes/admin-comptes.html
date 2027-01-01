@@ -1,0 +1,122 @@
+<div class="page">
+  <header class="entete-page">
+    <div>
+      <h1>Comptes</h1>
+      <p class="sous-titre">Voyageurs, conseillers et administrateurs. Un compte désactivé ne peut plus se connecter, même avec une session ouverte.</p>
+    </div>
+    <button mat-flat-button (click)="formulaireOuvert.set(!formulaireOuvert())">
+      <mat-icon>{{ formulaireOuvert() ? 'close' : 'person_add' }}</mat-icon> {{ formulaireOuvert() ? 'Fermer' : 'Nouveau compte' }}
+    </button>
+  </header>
+
+  @if (formulaireOuvert()) {
+    <form class="carte creation" #formulaire="ngForm" (ngSubmit)="creer()">
+      <h2>Nouveau compte</h2>
+      <div class="champs">
+        <mat-form-field appearance="outline">
+          <mat-label>Nom complet</mat-label>
+          <input matInput name="nom" [(ngModel)]="nouveau.nom" required minlength="2" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" name="email" [(ngModel)]="nouveau.email" required email />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Rôle</mat-label>
+          <mat-select name="role" [(ngModel)]="nouveau.role">
+            @for (r of roles; track r[0]) { <mat-option [value]="r[0]">{{ r[1] }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Mot de passe provisoire</mat-label>
+          <input matInput type="password" name="mot_de_passe" [(ngModel)]="nouveau.mot_de_passe" required minlength="8" autocomplete="new-password" />
+          <mat-hint>8 caractères minimum</mat-hint>
+        </mat-form-field>
+      </div>
+      @if (erreurCreation()) {
+        <div class="erreur-page"><mat-icon>error</mat-icon> {{ erreurCreation() }}</div>
+      }
+      <div class="pied">
+        <button mat-flat-button type="submit" [disabled]="formulaire.invalid || envoi()"><mat-icon>check</mat-icon> Créer le compte</button>
+      </div>
+    </form>
+  }
+
+  <div class="grille-filtres filtres">
+    <mat-button-toggle-group [value]="filtreRole()" (change)="filtreRole.set($event.value)" aria-label="Filtrer par rôle">
+      <mat-button-toggle value="">Tous ({{ comptes().length }})</mat-button-toggle>
+      @for (r of roles; track r[0]) {
+        <mat-button-toggle [value]="r[0]">{{ r[1] }} ({{ compteParRole()[r[0]] ?? 0 }})</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="recherche">
+      <mat-icon matPrefix>search</mat-icon>
+      <mat-label>Nom ou email</mat-label>
+      <input matInput [ngModel]="recherche()" (ngModelChange)="recherche.set($event)" />
+    </mat-form-field>
+  </div>
+
+  @if (chargement()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else if (erreur()) {
+    <div class="erreur-page"><mat-icon>error</mat-icon> {{ erreur() }}</div>
+  } @else {
+    <div class="tableau">
+      <table mat-table [dataSource]="visibles()">
+        <ng-container matColumnDef="nom">
+          <th mat-header-cell *matHeaderCellDef>Compte</th>
+          <td mat-cell *matCellDef="let c">
+            <div class="compte" [class.inactif]="!c.actif">
+              <span class="avatar" [class]="c.role">{{ c.nom.charAt(0) }}</span>
+              <div><strong>{{ c.nom }}</strong> @if (estMoi(c)) { <span class="pastille info">vous</span> }<br /><span class="muet">{{ c.email }}</span></div>
+            </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="role">
+          <th mat-header-cell *matHeaderCellDef>Rôle</th>
+          <td mat-cell *matCellDef="let c">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="select-role">
+              <mat-select [value]="c.role" [disabled]="estMoi(c)"
+                          (selectionChange)="modifier(c, { role: $event.value }, c.nom + ' est maintenant ' + (libellesRoles[$event.value] ?? $event.value).toLowerCase())">
+                @for (r of roles; track r[0]) { <mat-option [value]="r[0]">{{ r[1] }}</mat-option> }
+              </mat-select>
+            </mat-form-field>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="cree">
+          <th mat-header-cell *matHeaderCellDef>Créé le</th>
+          <td mat-cell *matCellDef="let c">{{ c.cree_le | date: 'd MMM y' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actif">
+          <th mat-header-cell *matHeaderCellDef>Accès</th>
+          <td mat-cell *matCellDef="let c">
+            <mat-slide-toggle [checked]="c.actif" [disabled]="estMoi(c)" [matTooltip]="estMoi(c) ? 'Vous ne pouvez pas désactiver votre propre compte' : ''"
+                              (change)="modifier(c, { actif: $event.checked }, c.nom + ($event.checked ? ' peut de nouveau se connecter' : ' ne peut plus se connecter'))">
+              {{ c.actif ? 'Actif' : 'Désactivé' }}
+            </mat-slide-toggle>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let c">
+            @if (motDePassePour() === c.id) {
+              <form class="mdp" (ngSubmit)="modifier(c, { mot_de_passe: nouveauMotDePasse }, 'Mot de passe changé pour ' + c.nom)">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Nouveau mot de passe</mat-label>
+                  <input matInput type="password" name="mdp" [(ngModel)]="nouveauMotDePasse" minlength="8" autocomplete="new-password" />
+                </mat-form-field>
+                <button mat-icon-button type="submit" [disabled]="nouveauMotDePasse.length < 8" matTooltip="Enregistrer"><mat-icon>check</mat-icon></button>
+                <button mat-icon-button type="button" (click)="motDePassePour.set(null)" matTooltip="Annuler"><mat-icon>close</mat-icon></button>
+              </form>
+            } @else {
+              <button mat-button (click)="motDePassePour.set(c.id); nouveauMotDePasse = ''"><mat-icon>key</mat-icon> Mot de passe</button>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="colonnes"></tr>
+        <tr mat-row *matRowDef="let c; columns: colonnes"></tr>
+        <tr class="mat-row" *matNoDataRow><td class="vide" [attr.colspan]="colonnes.length">Aucun compte ne correspond.</td></tr>
+      </table>
+    </div>
+  }
+</div>

@@ -1,0 +1,138 @@
+<div class="page">
+  <a mat-button routerLink="/voyages" class="retour"><mat-icon>arrow_back</mat-icon> Tous les voyages</a>
+
+  @if (chargement()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else if (introuvable()) {
+    <div class="carte vide">
+      <mat-icon>travel_explore</mat-icon>
+      <p>Ce voyage est introuvable ou ne fait pas partie de vos dossiers.</p>
+    </div>
+  } @else if (voyage(); as v) {
+    <header class="entete" [class]="'dest-' + v.destination">
+      <div>
+        <span class="destination">{{ destinations[v.destination] ?? v.destination }}</span>
+        <h1>{{ v.titre }}</h1>
+        @if (auth.aLeRole('conseiller') && v.voyageur) {
+          <p class="voyageur"><mat-icon>person</mat-icon> Dossier de {{ v.voyageur }}</p>
+        }
+        <p>
+          <mat-icon>calendar_today</mat-icon> {{ v.date_debut | date: 'EEEE d MMMM' }} → {{ v.date_fin | date: 'EEEE d MMMM y' }}
+          · {{ nbJours() }} jours · <mat-icon>group</mat-icon> {{ v.nb_voyageurs }} voyageur(s)
+        </p>
+      </div>
+      @if (departDans() > 0) {
+        <div class="compte-a-rebours"><strong>{{ departDans() }}</strong><span>jour(s) avant le départ</span></div>
+      }
+    </header>
+
+    <section class="budget">
+      <div><span class="muet">Budget</span><strong>{{ v.budget_mad | mad }}</strong></div>
+      <div><span class="muet">Coût total réservé</span><strong>{{ v.cout_total_mad | mad }}</strong></div>
+      <div><span class="muet">Par personne</span><strong>{{ parPersonne() | mad }}</strong></div>
+      <div [class]="ecart() >= 0 ? 'reste' : 'depasse'">
+        <span class="muet">{{ ecart() >= 0 ? 'Reste disponible' : 'Dépassement' }}</span>
+        <strong>{{ (ecart() >= 0 ? ecart() : -ecart()) | mad }}</strong>
+      </div>
+    </section>
+
+    <mat-tab-group animationDuration="150ms" class="onglets">
+      <mat-tab>
+        <ng-template mat-tab-label><mat-icon>route</mat-icon>&nbsp;Itinéraire</ng-template>
+        @if (itineraires().length) {
+          <p class="resume-itineraire muet">
+            {{ nbJoursItineraire() }} jours · {{ nbEtapes() }} étapes, chacune tirée d'un passage des guides de l'agence.
+          </p>
+          @for (avertissement of avertissements(); track avertissement) {
+            <div class="avertissement"><mat-icon>info</mat-icon> {{ avertissement }}</div>
+          }
+          @for (it of itineraires(); track $index) {
+            @if (itineraires().length > 1) {
+              <h3 class="etape-destination"><mat-icon>place</mat-icon> {{ destinations[it.destination] ?? it.destination }}</h3>
+            }
+            <ol class="jours">
+              @for (jour of it.jours; track jour.jour) {
+                <li class="jour">
+                  <div class="tete-jour">
+                    <span class="numero">Jour {{ jour.jour }}</span>
+                    @if (itineraires().length === 1) {
+                      <span class="muet">{{ dateDuJour(jour.jour) | date: 'EEEE d MMMM' }}</span>
+                    }
+                    <span class="espace"></span>
+                    <span class="muet" matTooltip="Somme des prix indicatifs des guides">≈ {{ coutJour(jour) | mad }} / pers.</span>
+                  </div>
+                  <ol class="etapes">
+                    @for (etape of jour.etapes; track etape.passage_id) {
+                      <li class="etape">
+                        <span class="ordre">{{ etape.ordre }}</span>
+                        <div class="contenu">
+                          <div class="ligne-titre">
+                            <strong>{{ etape.lieu }}</strong>
+                            <span class="activite">{{ etape.activite }}</span>
+                          </div>
+                          <div class="details">
+                            <span><mat-icon>schedule</mat-icon> {{ etape.duree }}</span>
+                            <span><mat-icon>sell</mat-icon> {{ etape.cout_estime_mad === 0 ? 'Gratuit' : (etape.cout_estime_mad | mad) }}</span>
+                            <app-source [source]="etape.source" [passageId]="etape.passage_id" />
+                          </div>
+                        </div>
+                      </li>
+                    }
+                  </ol>
+                </li>
+              }
+            </ol>
+          }
+        } @else {
+          <div class="vide">
+            <mat-icon>map</mat-icon>
+            <p>Pas encore d'itinéraire pour ce voyage. Demandez-en un à l'assistant : chaque étape viendra des guides de l'agence.</p>
+          </div>
+        }
+      </mat-tab>
+
+      <mat-tab>
+        <ng-template mat-tab-label><mat-icon>confirmation_number</mat-icon>&nbsp;Réservations ({{ v.reservations.length }})</ng-template>
+        @if (v.reservations.length) {
+          <div class="tableau">
+            <table mat-table [dataSource]="v.reservations">
+              <ng-container matColumnDef="type">
+                <th mat-header-cell *matHeaderCellDef>Type</th>
+                <td mat-cell *matCellDef="let r">
+                  <span class="type"><mat-icon>{{ typesOffre[r.type_offre]?.icone ?? 'sell' }}</mat-icon> {{ typesOffre[r.type_offre]?.libelle ?? r.type_offre }}</span>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="titre">
+                <th mat-header-cell *matHeaderCellDef>Réservation</th>
+                <td mat-cell *matCellDef="let r"><strong>{{ r.titre }}</strong><br /><span class="code">{{ r.reference }}</span></td>
+              </ng-container>
+              <ng-container matColumnDef="dates">
+                <th mat-header-cell *matHeaderCellDef>Dates</th>
+                <td mat-cell *matCellDef="let r">
+                  {{ r.date_debut | date: 'd MMM' }}@if (r.date_fin !== r.date_debut) { → {{ r.date_fin | date: 'd MMM' }} }
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="voyageurs">
+                <th mat-header-cell *matHeaderCellDef>Voyageurs</th>
+                <td mat-cell *matCellDef="let r">{{ r.nb_voyageurs }}</td>
+              </ng-container>
+              <ng-container matColumnDef="montant">
+                <th mat-header-cell *matHeaderCellDef>Montant</th>
+                <td mat-cell *matCellDef="let r" [class.barre]="r.statut === 'annulee'">{{ r.montant_mad | mad }}</td>
+              </ng-container>
+              <ng-container matColumnDef="statut">
+                <th mat-header-cell *matHeaderCellDef>Statut</th>
+                <td mat-cell *matCellDef="let r"><span class="pastille" [class]="statut(r.statut).classe">{{ statut(r.statut).libelle }}</span></td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="colonnes"></tr>
+              <tr mat-row *matRowDef="let r; columns: colonnes"></tr>
+            </table>
+          </div>
+          <p class="muet note">Les montants sont ceux des offres de l'agence ; les réservations annulées ne comptent pas dans le coût total.</p>
+        } @else {
+          <div class="vide"><mat-icon>hotel</mat-icon><p>Aucune réservation pour ce voyage.</p></div>
+        }
+      </mat-tab>
+    </mat-tab-group>
+  }
+</div>

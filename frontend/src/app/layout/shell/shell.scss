@@ -1,0 +1,18 @@
+:host { display: flex; flex-direction: column; height: 100vh; }
+.barre { background: #fff; border-bottom: 1px solid var(--sn-bord); gap: 12px; position: relative; z-index: 2; }
+.marque { display: flex; align-items: center; gap: 10px; font-family: Fraunces, Georgia, serif; font-size: 1.35rem;
+  font-weight: 600; color: var(--sn-encre); text-decoration: none; }
+.logo { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--sn-ocean), #138a8f); color: #fff; }
+.espace { flex: 1; }
+.profil { display: flex; align-items: center; gap: 10px; }
+.avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--sn-terre-clair); color: var(--sn-terre); font-size: .85rem; font-weight: 600; }
+.identite { display: flex; flex-direction: column; line-height: 1.15; font-size: .9rem; }
+.identite small { color: var(--sn-gris); font-size: .75rem; }
+.conteneur { flex: 1; background: var(--sn-sable); }
+.menu { width: 236px; border-right: 1px solid var(--sn-bord); background: #fff; padding-top: 8px; }
+.menu a.actif { background: var(--sn-ocean-clair); --mat-list-list-item-label-text-color: var(--sn-ocean);
+  --mat-list-list-item-leading-icon-color: var(--sn-ocean); }
+.menu a { border-radius: 0 999px 999px 0; margin-right: 12px; }
+@media (max-width: 860px) { .identite { display: none; } }

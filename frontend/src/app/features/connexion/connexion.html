@@ -1,0 +1,63 @@
+<div class="ecran">
+  <section class="visuel">
+    <div class="marque"><span class="logo"><mat-icon>explore</mat-icon></span> Safarnova</div>
+    <div class="accroche">
+      <h1>Des voyages préparés à partir de vraies sources.</h1>
+      <p>Itinéraires tirés des guides de l'agence, offres disponibles à vos dates et budget calculé au dirham près.</p>
+    </div>
+    <ul class="destinations">
+      @for (ville of ['Lisbonne', 'Marrakech', 'Fès', 'Chefchaouen', 'Agadir', 'Tanger']; track ville) {
+        <li>{{ ville }}</li>
+      }
+    </ul>
+  </section>
+
+  <section class="formulaire">
+    <form class="carte-connexion" (ngSubmit)="connecter()">
+      <h2>Connexion</h2>
+      <p class="muet">Accédez à vos voyages ou à l'administration.</p>
+
+      @if (expiree()) {
+        <div class="info"><mat-icon>schedule</mat-icon> Votre session a expiré, reconnectez-vous.</div>
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" name="email" [(ngModel)]="email" autocomplete="username" required />
+        <mat-icon matPrefix>mail</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Mot de passe</mat-label>
+        <input matInput [type]="afficherMotDePasse() ? 'text' : 'password'" name="motDePasse" [(ngModel)]="motDePasse"
+               autocomplete="current-password" required />
+        <mat-icon matPrefix>lock</mat-icon>
+        <button mat-icon-button matSuffix type="button" (click)="afficherMotDePasse.set(!afficherMotDePasse())"
+                [attr.aria-label]="afficherMotDePasse() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+          <mat-icon>{{ afficherMotDePasse() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </mat-form-field>
+
+      @if (erreur()) {
+        <div class="erreur-page"><mat-icon>error</mat-icon> {{ erreur() }}</div>
+      }
+
+      <button mat-flat-button type="submit" class="valider" [disabled]="enCours() || !email || !motDePasse">
+        @if (enCours()) { <mat-spinner diameter="20" /> } @else { Se connecter }
+      </button>
+
+      @if (comptesDemo.length) {
+        <div class="demo">
+          <p class="muet">Comptes de démonstration</p>
+          <div class="comptes">
+            @for (compte of comptesDemo; track compte.email) {
+              <button type="button" class="compte" (click)="remplir(compte.email)">
+                <strong>{{ compte.libelle }}</strong><small>{{ compte.detail }}</small>
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </form>
+  </section>
+</div>
