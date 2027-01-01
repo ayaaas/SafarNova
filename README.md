@@ -46,6 +46,8 @@ pip install -r requirements.txt
 cp .env.example .env               # puis choisir le modèle et renseigner la clé
 ```
 
+Le serveur MCP utilise FastMCP, qui n'existe que dans la version 1 du SDK : `pip install "mcp<2"`.
+
 Toutes les commandes Python se lancent depuis la racine du dépôt.
 
 ```bash
@@ -58,9 +60,9 @@ uvicorn backend.main:app --reload --port 8000     # API, Swagger sur http://loca
 | Partie | État |
 |---|---|
 | Commit 0 (squelette commun et contrats) | fait |
-| Partie A | en cours, voir la branche `partie-a-connaissances` |
+| Partie A | en cours, voir les branches `partie-a-…` |
 | Partie B, étape 1 : base de données, règles métier, jeu de démonstration | fait |
-| Partie B, étape 2 : serveur MCP et API voyages, offres, réservations | à venir |
+| Partie B, étape 2 : serveur MCP et API voyages, offres, réservations | fait |
 | Partie B, étape 3 : agent LangGraph, confirmation, chat et journal | à venir |
 | Partie B, étape 4 : écrans Angular de B | à venir |
 
@@ -109,3 +111,55 @@ Les erreurs ont toutes le même format : `{"ok": false, "erreur": {"code": "..."
 | Annulation gratuite (Anas) | Annuler `RSV-3017` | 0 MAD de frais |
 | Offre complète | `OFF-1007` à J+45 | `OFFRE_COMPLETE` |
 | Accès refusé | Anas annule `RSV-3012` | `ACCES_REFUSE` |
+
+## Partie B — serveur MCP et API REST
+
+### Lancer
+
+Dans deux terminaux, avec l'environnement activé :
+
+```bash
+python -m mcp_server.server                       # serveur MCP : http://127.0.0.1:8001/mcp
+uvicorn backend.main:app --reload --port 8000     # API : http://localhost:8000/docs
+```
+
+### Outils MCP
+
+| Outil | Type | Rôle |
+|---|---|---|
+| `rechercher_offres` | lecture | Offres d'une destination, avec tarifs et places restantes |
+| `consulter_voyages` | lecture | Préférences, itinéraires ou réservations du voyageur connecté |
+| `gerer_reservation` | écriture | Créer, modifier ou annuler une réservation |
+
+- **Réponse :** `{"ok": true, ...}`, ou le format d'erreur unique décrit plus haut.
+- **Identité :** le backend envoie l'en-tête `X-Utilisateur-Id`, tiré de la session. Les outils n'ont aucun
+  paramètre d'identité : le modèle ne peut pas agir au nom d'un autre voyageur.
+- **Limite connue :** le serveur fait confiance à cet en-tête. Il n'écoute donc que sur `127.0.0.1` et ne doit
+  pas être exposé sur le réseau.
+- **Essai à la main :** `npx @modelcontextprotocol/inspector`, transport « Streamable HTTP », l'URL ci-dessus et
+  l'en-tête `X-Utilisateur-Id: 1`.
+
+### Routes de l'API
+
+| Route | Rôle autorisé |
+|---|---|
+| `GET /api/destinations` | tous |
+| `GET` · `PUT /api/preferences` | voyageur |
+| `GET /api/voyages` · `GET /api/voyages/{id}` · `PUT /api/voyages/{id}/itineraire` | voyageur (les siens), conseiller (tous) |
+| `GET /api/offres` | tous |
+| `GET /api/offres/catalogue` · `POST /api/offres` · `PATCH /api/offres/{reference}` | conseiller |
+| `GET` · `POST /api/reservations` · `PATCH /api/reservations/{ref}` · `POST /api/reservations/{ref}/annuler` | voyageur |
+
+- **Erreurs :** `{"detail": "...", "code": "offre_complete"}`, le même format que le reste de l'API.
+- **Plusieurs destinations :** `GET /api/voyages/{id}` renvoie `itineraire` (le premier, comme dans le contrat) et
+  `itineraires` (tous, par exemple Fès puis Chefchaouen).
+- **Utilisateur de test :** en `AUTH_MODE=dev`, l'en-tête `X-Dev-User-Id` choisit le compte (1 = Anas, 2 = Hind,
+  11 = conseiller, 13 = admin).
+
+### Tests
+
+| Fichier | Contenu |
+|---|---|
+| `tests/test_metier_reservations.py` | Règles de budget, de disponibilité et de réservation |
+| `tests/test_metier_api.py` | Routes de l'API, rôles et accès aux dossiers |
+| `tests/test_mcp_serveur.py` | Les 3 outils, avec un vrai client MCP en HTTP |
