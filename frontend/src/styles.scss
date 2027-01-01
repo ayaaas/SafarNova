@@ -1,0 +1,67 @@
+@use '@angular/material' as mat;
+
+// Thème Material 3 de l'application : océan (primaire) et terre cuite (tertiaire).
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (primary: mat.$cyan-palette, tertiary: mat.$orange-palette),
+    typography: (plain-family: 'Inter, Roboto, sans-serif', brand-family: 'Fraunces, Georgia, serif'),
+    density: 0,
+  ));
+
+  // Couleurs propres à Safarnova, utilisées par tous les écrans (A et B).
+  --sn-ocean: #0b5d66;
+  --sn-ocean-clair: #e3f1f2;
+  --sn-terre: #b8572f;
+  --sn-terre-clair: #fbeee6;
+  --sn-sable: #f7f3ee;
+  --sn-encre: #1d2a2f;
+  --sn-gris: #5f6b70;
+  --sn-bord: #e3ddd5;
+  --sn-succes: #2e7d4f;
+  --sn-succes-clair: #e5f3ea;
+  --sn-alerte: #9a6400;
+  --sn-alerte-clair: #fdf3dc;
+  --sn-erreur: #b3261e;
+  --sn-erreur-clair: #fbe9e7;
+  --sn-rayon: 14px;
+}
+
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: Inter, Roboto, sans-serif;
+  background: var(--sn-sable);
+  color: var(--sn-encre);
+}
+
+h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 600; letter-spacing: -0.01em; }
+h1 { font-size: 1.9rem; margin: 0 0 4px; }
+h2 { font-size: 1.3rem; margin: 0 0 12px; }
+
+// Polices et icônes installées avec npm (angular.json) : l'application fonctionne sans Internet.
+
+// Mise en page commune des écrans
+.page { max-width: 1180px; margin: 0 auto; padding: 28px 24px 48px; }
+.entete-page { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.sous-titre { color: var(--sn-gris); margin: 0; }
+.carte { background: #fff; border: 1px solid var(--sn-bord); border-radius: var(--sn-rayon); padding: 20px; }
+.grille-filtres { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.vide { text-align: center; color: var(--sn-gris); padding: 48px 16px; }
+.vide .mat-icon { font-size: 44px; width: 44px; height: 44px; color: var(--sn-ocean); opacity: .6; }
+.erreur-page { background: var(--sn-erreur-clair); color: var(--sn-erreur); border-radius: 10px; padding: 12px 16px; display: flex; gap: 8px; align-items: center; }
+.muet { color: var(--sn-gris); font-size: .875rem; }
+.code { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; color: var(--sn-gris); }
+
+// Pastilles de statut (réservations, documents, journal)
+.pastille { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.pastille.succes { background: var(--sn-succes-clair); color: var(--sn-succes); }
+.pastille.alerte { background: var(--sn-alerte-clair); color: var(--sn-alerte); }
+.pastille.erreur { background: var(--sn-erreur-clair); color: var(--sn-erreur); }
+.pastille.neutre { background: #eef0f1; color: var(--sn-gris); }
+.pastille.info { background: var(--sn-ocean-clair); color: var(--sn-ocean); }
+
+// Tableaux Material : fond blanc et lignes plus aérées
+table.mat-mdc-table { background: #fff; }
+.tableau { border: 1px solid var(--sn-bord); border-radius: var(--sn-rayon); overflow: auto; background: #fff; }
+.mat-mdc-header-cell { font-weight: 600; color: var(--sn-gris); }
