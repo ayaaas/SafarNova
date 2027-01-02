@@ -1,7 +1,10 @@
 :host { display: block; position: relative; isolation: isolate; min-height: 100%; } // → dessins de fond sous le contenu
 .retour { margin: -12px 0 16px -12px; }
 
-.infos { margin: 0; opacity: .9; }
+.compte-a-rebours { display: flex; flex-direction: column; align-items: center; flex: none; padding: 12px 20px; border-radius: 16px;
+  background: rgba(255,255,255,.16); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
+.compte-a-rebours strong { font-family: var(--sn-serif); font-weight: 400; font-size: 2.4rem; line-height: 1; }
+.compte-a-rebours span { font-size: .75rem; opacity: .9; }
 
 // Deux colonnes : itinéraire jour par jour, budget collé à droite
 .colonnes { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; margin-top: 40px; }
@@ -14,9 +17,16 @@
 .ville { display: flex; align-items: center; gap: 12px; margin: 28px 0 16px; font-family: var(--sn-serif); font-weight: 400; font-size: 1.35rem; }
 .ville::after { content: ''; flex: 1; height: 1px; background: var(--sn-bord); }
 
-// Un bloc par jour, séparé par un filet
-.jours { list-style: none; padding: 0; margin: 0; }
-.jour { padding: 24px 0; border-top: 1px solid var(--sn-bord); }
+// Frise des jours : numéro en serif dans la marge, carte du jour avec sa photo
+.jours { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 20px; }
+.jour { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; position: relative; }
+.jour:not(:last-child)::before { content: ''; position: absolute; left: 20px; top: 44px; bottom: -20px; width: 1px; background: var(--sn-bord); }
+.numero { font-family: var(--sn-serif); font-size: 1.8rem; line-height: 1; color: var(--sn-principale); padding-top: 4px; }
+.carte-jour { display: grid; grid-template-columns: 220px minmax(0, 1fr); border: 1px solid var(--sn-bord); border-radius: var(--sn-rayon);
+  overflow: hidden; background: #fff; }
+.carte-jour.sans-photo { grid-template-columns: minmax(0, 1fr); }
+.carte-jour img { width: 100%; height: 100%; min-height: 200px; object-fit: cover; display: block; }
+.corps-jour { padding: 18px 22px 8px; min-width: 0; }
 .tete-jour { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .tete-jour .surtitre { margin-bottom: 2px; }
 .tete-jour h3 { font-family: var(--sn-serif); font-weight: 400; font-size: 1.3rem; margin: 0; }
@@ -24,6 +34,9 @@
 .cout { white-space: nowrap; padding-top: 2px; }
 .etapes { list-style: none; padding: 0; margin: 8px 0 0; }
 .etape { display: flex; gap: 14px; padding: 12px 0; }
+.etape + .etape { border-top: 1px solid var(--sn-bord); }
+.ordre { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--sn-principale);
+  color: var(--sn-principale); font-size: .8rem; font-weight: 600; }
 .contenu { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .activite { color: var(--sn-gris); font-size: .9rem; }
 .details { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 4px; font-size: .82rem; color: var(--sn-gris); }
@@ -32,7 +45,7 @@
 
 // Budget
 .cote { position: sticky; top: 96px; }
-.budget { border: 0; padding: 24px; background: var(--sn-doux); display: flex; flex-direction: column; gap: 14px; }
+.budget { display: flex; flex-direction: column; gap: 14px; }
 .budget .surtitre { margin: 0; }
 .montant { display: flex; flex-direction: column; gap: 2px; }
 .montant .chiffre { font-size: 2.2rem; }
@@ -46,7 +59,7 @@ dd { margin: 0; font-weight: 600; }
 .depasse dd { color: var(--sn-erreur); }
 .note { margin: 0; font-size: .78rem; }
 
-// Réservations
+// Réservations, puis la galerie des villes du voyage
 .reservations { margin-top: 56px; }
 .galerie { margin-top: 56px; }
 .type { display: inline-flex; align-items: center; gap: 6px; }
@@ -57,7 +70,17 @@ dd { margin: 0; font-weight: 600; }
   .colonnes { grid-template-columns: 1fr; }
   .cote { position: static; order: -1; }
 }
-// Création de l'itinéraire, dans l'encadré vide
+@media (max-width: 700px) {
+  .compte-a-rebours { flex-direction: row; align-items: baseline; gap: 8px; padding: 8px 14px; }
+  .compte-a-rebours strong { font-size: 1.5rem; }
+  .jour { grid-template-columns: 1fr; }
+  .jour::before, .jour:not(:last-child)::before { display: none; }
+  .numero { display: none; }
+  .carte-jour { grid-template-columns: 1fr; }
+  .carte-jour img { aspect-ratio: 16 / 9; min-height: 0; }
+}
+
+// Création de l'itinéraire, dans l'encadré vide (partie B)
 .generer { margin-top: 12px; }
 .generer .mat-icon { font-size: 18px; width: 18px; height: 18px; opacity: 1; color: inherit; }
 .vide .erreur-page { margin: 16px 0 0; text-align: left; }
