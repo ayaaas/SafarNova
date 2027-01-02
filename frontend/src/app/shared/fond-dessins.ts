@@ -28,7 +28,7 @@ const COMPOSITIONS: Record<string, { poses: Pose[]; route?: Route }> = {
       { motif: 'montgolfiere', haut: '6%', gauche: '8%', taille: 58, rotation: -6, couleur: 'terre' },
       { motif: 'minaret', bas: '6%', droite: '7%', taille: 100, couleur: 'terre' },
       { motif: 'tram', bas: '5%', gauche: '6%', taille: 96, rotation: -4, couleur: 'bleu' },
-      { motif: 'theiere', haut: '44%', gauche: '4%', taille: 70, rotation: -6, couleur: 'terre', large: true },
+      { motif: 'theiere', haut: '44%', gauche: '4%', taille: 70, rotation: -6, couleur: 'bleu', large: true },
       { motif: 'oiseaux', haut: '46%', droite: '5%', taille: 70, couleur: 'bleu', large: true },
     ],
     route: { chemin: 'M520 40 C 760 -10, 940 90, 880 190', couleur: 'bleu',
@@ -36,15 +36,15 @@ const COMPOSITIONS: Record<string, { poses: Pose[]; route?: Route }> = {
   },
   tableau: {
     poses: [
-      { motif: 'minaret', haut: '470px', gauche: '1%', taille: 78, couleur: 'terre', large: true },
-      { motif: 'tram', haut: '760px', droite: '1.2%', taille: 100, rotation: -3, couleur: 'bleu', large: true },
+      { motif: 'minaret', haut: '940px', gauche: '1%', taille: 78, couleur: 'bleu', large: true },
+      { motif: 'tram', haut: '1230px', droite: '1.2%', taille: 100, rotation: -3, couleur: 'bleu', large: true },
       { motif: 'dromadaire', bas: '34%', gauche: '1.2%', taille: 88, couleur: 'terre', large: true },
       { motif: 'phare', bas: '14%', droite: '2%', taille: 84, couleur: 'bleu', large: true },
       { motif: 'lanterne', bas: '5%', gauche: '2.5%', taille: 60, couleur: 'terre', large: true },
-      { motif: 'azulejo', haut: '540px', droite: '2.5%', taille: 52, rotation: 8, couleur: 'bleu', large: true },
+      { motif: 'azulejo', haut: '1010px', droite: '2.5%', taille: 52, rotation: 8, couleur: 'bleu', large: true },
     ],
-    route: { chemin: 'M1000 60 C 900 140, 990 280, 962 400', couleur: 'terre',
-      avion: { motif: 'papier', haut: '65.5%', droite: '2.4%', taille: 28, rotation: 100, couleur: 'terre', large: true } },
+    route: { chemin: 'M1000 60 C 900 140, 990 280, 962 400', couleur: 'bleu',
+      avion: { motif: 'papier', haut: '65.5%', droite: '2.4%', taille: 28, rotation: 100, couleur: 'bleu', large: true } },
   },
   dossier: {
     poses: [
@@ -57,7 +57,7 @@ const COMPOSITIONS: Record<string, { poses: Pose[]; route?: Route }> = {
   },
   offres: {
     poses: [
-      { motif: 'valise', haut: '620px', gauche: '1.5%', taille: 66, rotation: -6, couleur: 'terre', large: true },
+      { motif: 'valise', haut: '620px', gauche: '1.5%', taille: 66, rotation: -6, couleur: 'bleu', large: true },
       { motif: 'oiseaux', haut: '600px', droite: '1.2%', taille: 66, couleur: 'bleu', large: true },
       { motif: 'belem', haut: '820px', droite: '1.4%', taille: 84, couleur: 'bleu', large: true },
       { motif: 'theiere', haut: '940px', gauche: '2%', taille: 72, couleur: 'terre', large: true },
@@ -66,7 +66,7 @@ const COMPOSITIONS: Record<string, { poses: Pose[]; route?: Route }> = {
   preferences: {
     poses: [
       { motif: 'boussole', haut: '160px', gauche: '3%', taille: 66, rotation: -12, couleur: 'bleu', large: true },
-      { motif: 'lanterne', haut: '260px', droite: '4%', taille: 60, couleur: 'terre', large: true },
+      { motif: 'lanterne', haut: '260px', droite: '4%', taille: 60, couleur: 'bleu', large: true },
       { motif: 'palmier', bas: '12%', gauche: '4%', taille: 84, couleur: 'terre', large: true },
       { motif: 'valise', bas: '18%', droite: '4%', taille: 66, rotation: -6, couleur: 'bleu', large: true },
     ],
@@ -74,7 +74,7 @@ const COMPOSITIONS: Record<string, { poses: Pose[]; route?: Route }> = {
   conseiller: {
     poses: [
       { motif: 'phare', haut: '200px', gauche: '1.5%', taille: 76, couleur: 'bleu', large: true },
-      { motif: 'tram', haut: '340px', droite: '1.2%', taille: 92, rotation: 3, couleur: 'terre', large: true },
+      { motif: 'tram', haut: '340px', droite: '1.2%', taille: 92, rotation: 3, couleur: 'bleu', large: true },
       { motif: 'dromadaire', bas: '14%', gauche: '1.5%', taille: 80, couleur: 'terre', large: true },
       { motif: 'tajine', bas: '8%', droite: '2%', taille: 72, couleur: 'bleu', large: true },
     ],
@@ -83,7 +83,7 @@ const COMPOSITIONS: Record<string, { poses: Pose[]; route?: Route }> = {
     poses: [
       { motif: 'minaret', bas: '30px', gauche: '22px', taille: 76, couleur: 'terre' },
       { motif: 'palmier', bas: '26px', gauche: '100px', taille: 66, couleur: 'bleu' },
-      { motif: 'lanterne', bas: '170px', gauche: '150px', taille: 42, rotation: 8, couleur: 'terre' },
+      { motif: 'lanterne', bas: '170px', gauche: '150px', taille: 42, rotation: 8, couleur: 'bleu' },
     ],
     route: { chemin: 'M120 560 C 300 470, 700 520, 860 430', couleur: 'bleu',
       avion: { motif: 'papier', haut: '69.5%', droite: '9%', taille: 24, rotation: -32, couleur: 'bleu' } },
@@ -91,7 +91,8 @@ const COMPOSITIONS: Record<string, { poses: Pose[]; route?: Route }> = {
 };
 
 /**
- * Calque de dessins au trait derrière un écran (aqua et bleu pâles). Le parent doit avoir
+ * Calque de dessins au trait derrière un écran : environ 70 % en bleu atlantique pâle
+ * (l'accent, rare ailleurs) et 30 % en terre cuite pâle. Le parent doit avoir
  * `position: relative; isolation: isolate` : le calque passe sous son contenu. Ignoré par les lecteurs d'écran.
  *
  *   <app-fond-dessins variante="tableau" />
