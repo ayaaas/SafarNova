@@ -14,15 +14,16 @@ Safarnova est l'assistant d'une agence de voyages marocaine. Le voyageur discute
 1. [Équipe](#équipe)
 2. [Avancement](#avancement)
 3. [Architecture](#architecture)
-4. [Installation](#installation)
-5. [Lancement](#lancement)
-6. [Comptes de démonstration](#comptes-de-démonstration)
-7. [Essayer l'agent](#essayer-lagent)
-8. [Partie A : connaissances](#partie-a--connaissances)
-9. [Partie B : actions](#partie-b--actions)
-10. [Routes de l'API](#routes-de-lapi)
-11. [Tests](#tests)
-12. [Problèmes fréquents](#problèmes-fréquents)
+4. [Captures d'écran](#captures-décran)
+5. [Installation](#installation)
+6. [Lancement](#lancement)
+7. [Comptes de démonstration](#comptes-de-démonstration)
+8. [Essayer l'agent](#essayer-lagent)
+9. [Partie A : connaissances](#partie-a--connaissances)
+10. [Partie B : actions](#partie-b--actions)
+11. [Routes de l'API](#routes-de-lapi)
+12. [Tests](#tests)
+13. [Problèmes fréquents](#problèmes-fréquents)
 
 ## Équipe
 
@@ -44,7 +45,9 @@ Répartition détaillée et contrats communs : [docs/PLAN_TRAVAIL.md](docs/PLAN_
 | B : agent LangGraph, confirmation, chat et journal | fait |
 | A : socle Angular, connexion, voyages et écrans d'administration | fait |
 | B : écrans assistant, offres, préférences et espace conseiller | fait |
-| Intégration : vrai RAG et connexion JWT activés par défaut | à faire |
+| Interface : charte, photos, dessins et composants partagés (travail commun) | fait |
+| Intégration : vrai RAG et connexion JWT activés par défaut | fait |
+| Mini-rapport et vidéo de démonstration | à faire |
 
 ## Architecture
 
@@ -73,9 +76,33 @@ serveur MCP les utilisent toutes les deux.
 | `tests/` | Tests automatiques |
 
 **Technologies :** Python, FastAPI, SQLAlchemy 2, Pydantic 2, SQLite, LangChain, LangGraph, MCP (FastMCP),
-ChromaDB, sentence-transformers, Angular.
+ChromaDB, sentence-transformers, Angular 21 et Angular Material.
+
+## Captures d'écran
+
+L'interface est un travail commun : chacune a construit ses écrans, puis les deux ont fait évoluer l'ensemble au
+fil des mises à jour. Elle repose sur une charte partagée (fond blanc, terre cuite `#984F33`, bleu atlantique
+`#1E679E` pour les actions et le logo, titres en Fraunces et texte en Inter), des photos des six destinations
+(Unsplash, crédits dans [docs/images/credits.md](docs/images/credits.md)), des dessins au trait derrière les écrans
+et des composants communs. Le tout est décrit dans [docs/GUIDE_DESIGN.md](docs/GUIDE_DESIGN.md).
+
+Captures faites avec les données de démonstration (`db.seed_*`). Les réponses de l'assistant et le journal viennent
+du vrai modèle (Mistral).
+
+| | |
+|:---:|:---:|
+| ![Écran de connexion](docs/captures/01-connexion.webp)<br>**Connexion** | ![Accueil du voyageur](docs/captures/02-accueil.webp)<br>**Accueil du voyageur** : création d'un voyage sur la grande photo |
+| ![Mes voyages](docs/captures/03-accueil-sections.webp)<br>**Mes voyages** : dossiers, accès à l'assistant et à Réserver | ![Dossier de voyage](docs/captures/04-dossier-voyage.webp)<br>**Dossier de voyage** : itinéraire sourcé jour par jour et budget |
+| ![Itinéraire proposé par l'assistant](docs/captures/12-assistant-itineraire.webp)<br>**Assistant** : itinéraire tiré du guide, chaque étape avec sa page | ![Annulation demandée à l'assistant](docs/captures/13-assistant-annulation.webp)<br>**Assistant** : annulation proposée avec ses frais, faite seulement après « Confirmer » |
+| ![Réserver](docs/captures/05-reserver.webp)<br>**Réserver** : offres avec les places restantes | ![Préférences](docs/captures/06-preferences.webp)<br>**Préférences** du voyageur |
+| ![Dossiers des voyageurs](docs/captures/07-dossiers-conseiller.webp)<br>**Dossiers des voyageurs** (conseiller) | ![Espace conseiller](docs/captures/08-espace-conseiller.webp)<br>**Espace conseiller** : dossiers à suivre et catalogue |
+| ![Documents du corpus](docs/captures/09-admin-documents.webp)<br>**Documents du corpus** (administrateur) | ![Comptes](docs/captures/10-admin-comptes.webp)<br>**Comptes** (administrateur) |
+| ![Journal de l'agent](docs/captures/14-journal-agent.webp)<br>**Journal de l'agent** : chaque outil appelé et son résultat | ![Sur téléphone](docs/captures/11-telephone.webp)<br>**Sur téléphone** : accueil, dossier et assistant |
 
 ## Installation
+
+**Prérequis :** Python 3.11, Node.js 20.19, 22.12 ou 24 (ou plus récent) avec npm, Git, et une clé d'API d'un
+fournisseur de modèle (Mistral, Groq ou Google).
 
 Python 3.11 est la version du projet ; les tests passent aussi avec Python 3.14. Toutes les commandes se lancent
 depuis la racine du dépôt.
@@ -88,6 +115,9 @@ source .venv/bin/activate          # Windows (PowerShell) : .venv\Scripts\Activa
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 cp .env.example .env               # Windows (PowerShell) : Copy-Item .env.example .env
+cd frontend
+npm install                        # dépendances d'Angular, dans frontend/node_modules
+cd ..
 ```
 
 - La ligne `torch` est facultative : elle évite de télécharger plusieurs Go prévus pour les cartes graphiques.
@@ -147,6 +177,15 @@ uvicorn backend.main:app --reload --port 8000     # API : http://localhost:8000/
 
 Les deux doivent rester ouverts. Ils n'ont pas de page d'accueil : un `404` sur `/` est normal.
 
+**3. Démarrer le frontend**, dans un troisième terminal
+
+```bash
+cd frontend
+npm start                                         # application : http://localhost:4200
+```
+
+L'application appelle l'API sur `http://localhost:8000/api` (réglage dans `frontend/src/app/core/config.ts`).
+
 ## Comptes de démonstration
 
 Mot de passe fictif de tous les comptes : `Demo1234!`. Ils ne sont plus proposés sur l'écran de connexion : il faut saisir
@@ -199,17 +238,110 @@ Autres messages à essayer :
 
 ## Partie A : connaissances
 
-- **Corpus :** 16 documents (PDF, DOCX, MD) décrits dans `corpus/catalogue.json`. Une ancienne version des
-  conditions est inactive : elle n'est jamais citée.
-- **Découpage :** par lieu dans les guides et par clause dans les conditions, avec des métadonnées (destination,
-  thème, accessibilité, version, page).
-- **Réponses sourcées :** le modèle ne cite que des numéros de passages, et le code retrouve les vraies sources.
-  Sans source valide, la réponse indique que l'information est absente.
-- **Itinéraires :** chaque étape est reconstruite à partir d'un passage du guide. Une étape sans source est retirée.
-- **Injection :** le contenu d'un document est traité comme une donnée, jamais comme une consigne.
-- **Authentification :** mots de passe hachés avec bcrypt, jetons JWT et contrôle du rôle sur chaque route.
+La partie A couvre le corpus de l'agence, le pipeline RAG, les réponses sourcées, les itinéraires,
+l'authentification, l'administration des documents et des comptes, et le socle Angular avec ses écrans.
 
-L'interface utilisée par l'agent est `rag/api.py`.
+### Corpus
+
+- **16 documents** décrits dans `corpus/catalogue.json` : 6 guides de destination (PDF), 3 guides thématiques
+  (famille, accessibilité, gastronomie ; DOCX) et 7 documents de conditions et d'informations pratiques (Markdown).
+  Les textes sources des guides PDF sont dans `corpus/sources/`, et `corpus/outils/md_vers_pdf.py` les transforme
+  en PDF.
+- **Version obsolète :** la version 1 des conditions de réservation est gardée mais marquée obsolète. Elle reste
+  dans l'index et n'est jamais citée.
+- **Taille de l'index :** 195 fragments, dont 188 cherchables (les 7 de l'ancienne version sont exclus).
+
+### Pipeline RAG
+
+```
+Documents (PDF, DOCX, MD, TXT)
+   │  chargement et nettoyage            rag/chargement.py
+   ▼
+Fragments : un lieu, une clause ou une question, avec leurs métadonnées      rag/decoupage.py
+   │  embeddings locaux (paraphrase-multilingual-MiniLM-L12-v2)
+   ▼
+ChromaDB (rag/chroma_db)                 rag/indexation.py, python -m rag.indexer
+   │  recherche filtrée, documents obsolètes exclus                           rag/recherche.py
+   ▼
+Passages numérotés ──► modèle (cite des numéros) ──► sources vérifiées ──► réponse sourcée
+```
+
+- **Chargement :** un PDF est lu page par page, car le numéro de page sert à la citation. Les pieds de page et les
+  marqueurs de titre sont retirés.
+- **Découpage :** un fragment par section (« Lieu : », « Quartier : », « Circuit : », « Article N : »,
+  « Question : »…). La description, la durée et les conseils d'un lieu restent ensemble, et chaque clause des
+  conditions peut être citée seule. Les champs du guide deviennent des métadonnées : destination, quartier, thème,
+  durée, accessibilité PMR, public, saison et prix indicatif.
+- **Embeddings :** modèle local et multilingue, sans clé ni coût. La durée, la saison et le prix restent hors du
+  vecteur, car ils n'aident pas à comprendre le sens.
+- **Recherche :** les 5 passages les plus proches de la question, avec des filtres sur la destination, le type de
+  document, le type de section, l'accessibilité minimale ou le thème.
+
+### Réponses sourcées
+
+- Les passages sont numérotés dans le prompt. Le modèle ne cite que des numéros, et le code retrouve la vraie
+  source (document, page, lieu). Un numéro qui ne correspond à aucun passage récupéré est ignoré.
+- Sans source valide, l'assistant répond que l'information n'est pas dans les documents de l'agence (par exemple
+  pour la météo) au lieu d'inventer.
+- Les phrases d'un document qui s'adressent à l'assistant sont neutralisées avant l'envoi au modèle : un document
+  reste une donnée, jamais une consigne (défense contre l'injection de prompt). Le document piège
+  `corpus/tests/guide-piege-injection.txt` sert à le vérifier.
+- Trois usages : question générale, suggestion de destinations selon une envie, explication des conditions.
+
+### Itinéraires
+
+- **Récupération :** les lieux de la destination les plus proches des centres d'intérêt du voyageur, puis les
+  incontournables. Avec une mobilité réduite, les lieux notés « difficile » sont écartés.
+- **Répartition :** le modèle place les lieux par jour en citant leurs numéros, selon le rythme : 2 étapes par jour
+  au rythme calme, 3 au rythme modéré, 4 au rythme soutenu.
+- **Validation :** chaque étape est reconstruite à partir du passage du guide (lieu, durée, prix indicatif,
+  source). Un numéro inconnu ou répété est retiré, et les jours oubliés sont complétés avec les autres lieux,
+  regroupés par quartier.
+- **Modification :** « Ajoute une journée plus calme » repart de l'itinéraire existant.
+- Les prix affichés sont indicatifs (ce ne sont pas des tarifs réservables), et l'accessibilité est à vérifier sur
+  place : l'itinéraire le rappelle.
+
+L'interface utilisée par l'agent et par l'API est `rag/api.py` : `rechercher_documents`, `repondre_question`,
+`suggerer_destinations`, `expliquer_conditions`, `generer_itineraire`, `modifier_itineraire`, `indexer_document`
+et `reindexer_tout`.
+
+### Documents du corpus
+
+- L'administrateur importe un document PDF, DOCX, MD ou TXT (20 Mo au plus) avec son type, sa destination, son
+  thème, sa version et sa date. Le document est découpé et indexé aussitôt.
+- Une nouvelle version s'importe sous un nouvel identifiant. Marquée obsolète, l'ancienne sort tout de suite des
+  recherches, sans être supprimée.
+- Un format non pris en charge, un fichier vide ou trop lourd, un PDF scanné sans texte ou un identifiant déjà
+  pris donnent un message clair.
+- « Réindexer tout » reconstruit l'index à partir de la table `documents`, comme `python -m rag.indexer`.
+
+### Authentification et comptes
+
+- Mots de passe hachés avec bcrypt ; jeton JWT valable 120 minutes (`JWT_EXPIRATION_MINUTES`).
+- Trois rôles, voyageur, conseiller et administrateur, vérifiés sur chaque route de l'API.
+- Un compte désactivé ne peut plus se connecter, même avec une session ouverte.
+- L'administrateur crée des comptes, change leur rôle, les active ou les désactive et définit un nouveau mot de
+  passe. Il ne peut ni désactiver son propre compte ni retirer son propre rôle d'administrateur.
+
+### Socle Angular
+
+- Angular 21 : composants autonomes, signaux, écrans chargés à la demande.
+- `authInterceptor` ajoute le jeton à chaque appel de l'API et ferme la session après une réponse 401.
+  `roleGuard` protège chaque écran selon le rôle, et chaque rôle arrive sur son propre écran d'accueil.
+- Un service par domaine (`frontend/src/app/services/`). Le drapeau `useMocks` de `core/config.ts` branche des
+  données fictives : les écrans ont été construits avant que l'API de B soit prête.
+- Menu du haut selon le rôle, remplacé par un menu latéral sur petit écran. Dates et montants en français.
+
+### Écrans Angular de la partie A
+
+| Écran | Adresse | Rôle | Contenu |
+|---|---|---|---|
+| Connexion | `/connexion` | public | Email et mot de passe, photos des destinations |
+| Mes voyages | `/voyages` | voyageur, conseiller | Grande photo avec création d'un voyage (voyageur), prochain départ, voyages à venir et passés, accès à l'assistant, à Réserver et aux préférences |
+| Dossier de voyage | `/voyages/:id` | voyageur (les siens), conseiller | Compte à rebours, itinéraire jour par jour avec une photo par jour et la source de chaque étape, budget, réservations |
+| Documents du corpus | `/admin/documents` | admin | Import, statut actif ou obsolète, nombre de fragments, réindexation |
+| Comptes | `/admin/comptes` | admin | Création, rôle, activation, nouveau mot de passe |
+| Journal de l'agent | `/admin/journal` | admin | Chaque appel d'outil : date, voyageur, outil, statut et résultat, paramètres en détail ; filtres par outil et par statut |
 
 ## Partie B : actions
 
@@ -331,7 +463,7 @@ message ──► modèle ──► outils ──► modèle ──► réponse
 python -m pytest -q
 ```
 
-Résultat attendu : 142 tests réussis et 7 ignorés. Ils n'utilisent ni clé, ni `safarnova.db`, ni serveur à lancer.
+Résultat attendu : 177 tests réussis et 7 ignorés. Ils n'utilisent ni clé, ni `safarnova.db`, ni serveur à lancer.
 Les 7 tests ignorés utilisent les vrais modèles ; ils sont lents et demandent une clé :
 
 ```bash
