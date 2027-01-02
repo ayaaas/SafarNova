@@ -2,9 +2,6 @@
 // La barre reste en haut ; seul le contenu défile (l'assistant occupe toute la hauteur restante)
 .conteneur { flex: 1; min-height: 0; background: #fff; }
 
-// Liseré aqua uni, tout en haut
-.lisere { flex: none; height: 10px; background: var(--sn-logo); }
-
 // Barre du haut : nom de l'application, navigation, menu du profil
 .barre { flex: none; display: flex; align-items: center; gap: 8px; height: 72px; padding: 0 32px;
   background: #fff; border-bottom: 1px solid var(--sn-bord); }

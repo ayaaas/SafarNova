@@ -12,6 +12,7 @@ import { VoyagesService } from '../../services/voyages.service';
 import { DESTINATIONS } from '../../shared/libelles';
 import { FormulaireVoyage } from '../../shared/formulaire-voyage';
 import { MadPipe } from '../../shared/mad.pipe';
+import { photoJour, photoVille, urlPhoto } from '../../shared/photos';
 import { SourceComponent } from '../../shared/source';
 import { dansJours } from '../../shared/dates';
 
@@ -35,6 +36,14 @@ export class CarteItineraire implements OnInit {
   protected charge = signal(false); // → liste des voyages lue : on sait quoi proposer
   protected envoi = signal(false);
   protected erreur = signal<string | null>(null);
+
+  // Photos : une vue de la ville en tête, puis pour chaque jour le lieu visité s'il est photographié, sinon une autre vue
+  protected urlPhoto = urlPhoto;
+  protected photoTete = computed(() => photoVille(this.itineraire().destination, 0, true));
+  protected photosJours = computed(() => {
+    const dejaVues = new Set<string>(this.photoTete() ? [this.photoTete()!.nom] : []);
+    return this.itineraire().jours.map((j) => photoJour(this.itineraire().destination, j.etapes.map((e) => e.passage_id), dejaVues));
+  });
 
   /** Cet enregistrement écraserait-il un itinéraire de la même destination ? */
   protected remplace = computed(() => {

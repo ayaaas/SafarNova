@@ -27,7 +27,7 @@ import { legende, PHOTOS_CONNEXION, urlPhoto } from '../../shared/photos';
       background: linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 100%); }
     .haut { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .marque { font-size: 76px; margin-top: -14px; }
-    .legende { padding: 6px 12px; border-radius: 999px; font-size: .78rem; font-weight: 500; background: rgba(18,52,59,.4);
+    .legende { padding: 6px 12px; border-radius: 999px; font-size: .78rem; font-weight: 500; background: rgba(58,30,19,.4);
       backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
     .voile h1 { color: #fff; max-width: 16ch; margin: 0; font-size: clamp(2rem, 3.2vw, 2.9rem); }
     @media (min-width: 901px) { .visuel { position: sticky; top: 0; height: 100vh; } } // → reste visible si le formulaire est long

@@ -10,11 +10,16 @@
       <p>Ce voyage est introuvable ou ne fait pas partie de vos dossiers.</p>
     </div>
   } @else if (voyage(); as v) {
-    <app-photo-hero [compact]="true" [photos]="photosBandeau()" [surtitre]="villes()" [titre]="v.titre">
-      <p class="infos">
-        {{ v.date_debut | date: 'd MMM' }} – {{ v.date_fin | date: 'd MMM y' }}, {{ v.nb_voyageurs }} voyageur{{ v.nb_voyageurs > 1 ? 's' : '' }}
-        @if (auth.aLeRole('conseiller') && v.voyageur) { ({{ v.voyageur }}) }
-      </p>
+    <app-photo-hero [photos]="photosBandeau()" [surtitre]="villes()" [titre]="v.titre">
+      <span class="puce-photo"><mat-icon>calendar_today</mat-icon> {{ v.date_debut | date: 'd MMM' }} – {{ v.date_fin | date: 'd MMM y' }}</span>
+      <span class="puce-photo">{{ nbJours() }} jours</span>
+      <span class="puce-photo"><mat-icon>group</mat-icon> {{ v.nb_voyageurs }} voyageur{{ v.nb_voyageurs > 1 ? 's' : '' }}</span>
+      @if (auth.aLeRole('conseiller') && v.voyageur) {
+        <span class="puce-photo"><mat-icon>person</mat-icon> Dossier de {{ v.voyageur }}</span>
+      }
+      @if (departDans() > 0) {
+        <div coin class="compte-a-rebours"><strong>{{ departDans() }}</strong><span>jour{{ departDans() > 1 ? 's' : '' }} avant le départ</span></div>
+      }
     </app-photo-hero>
 
     <div class="colonnes">
@@ -37,7 +42,11 @@
             <ol class="jours">
               @for (jour of it.jours; track jour.jour; let j = $index) {
                 <li class="jour">
-                  <article class="carte-jour">
+                  <span class="numero" aria-hidden="true">{{ jour.jour < 10 ? '0' + jour.jour : jour.jour }}</span>
+                  <article class="carte-jour" [class.sans-photo]="!photoDuJour(i, j)">
+                    @if (photoDuJour(i, j); as ph) {
+                      <img [src]="urlPhoto(ph)" [alt]="ph.alt" loading="lazy" />
+                    }
                     <div class="corps-jour">
                       <header class="tete-jour">
                         <div>
@@ -54,12 +63,13 @@
                       <ol class="etapes">
                         @for (etape of jour.etapes; track etape.passage_id) {
                           <li class="etape">
+                            <span class="ordre">{{ etape.ordre }}</span>
                             <div class="contenu">
                               <strong>{{ etape.lieu }}</strong>
                               <span class="activite">{{ etape.activite }}</span>
                               <div class="details">
-                                <span>{{ etape.duree }}</span>
-                                <span>{{ etape.cout_estime_mad === 0 ? 'Gratuit' : (etape.cout_estime_mad | mad) }}</span>
+                                <span><mat-icon>schedule</mat-icon> {{ etape.duree }}</span>
+                                <span><mat-icon>sell</mat-icon> {{ etape.cout_estime_mad === 0 ? 'Gratuit' : (etape.cout_estime_mad | mad) }}</span>
                                 <app-source [source]="etape.source" [passageId]="etape.passage_id" />
                               </div>
                             </div>
@@ -104,10 +114,10 @@
           }
           <dl>
             @if (v.budget_mad) {
-            <div [class]="ecart() >= 0 ? 'reste' : 'depasse'">
-              <dt>{{ ecart() >= 0 ? 'Reste disponible' : 'Dépassement' }}</dt>
-              <dd>{{ (ecart() >= 0 ? ecart() : -ecart()) | mad }}</dd>
-            </div>
+              <div [class]="ecart() >= 0 ? 'reste' : 'depasse'">
+                <dt>{{ ecart() >= 0 ? 'Reste disponible' : 'Dépassement' }}</dt>
+                <dd>{{ (ecart() >= 0 ? ecart() : -ecart()) | mad }}</dd>
+              </div>
             }
             <div><dt>Par personne</dt><dd>{{ parPersonne() | mad }}</dd></div>
             <div><dt>Réservations actives</dt><dd>{{ reservationsActives() }}</dd></div>
