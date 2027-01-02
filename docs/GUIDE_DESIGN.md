@@ -3,40 +3,39 @@
 Ce guide décrit le style de l'application : **simple et aéré**. Il s'agit d'apparence seulement : aucune ville et
 aucune donnée ne s'ajoute.
 
-Les captures de `docs/design/` montrent la première version (terre cuite, plus de
-sections). Elles restent là pour mémoire.
+Les captures de `docs/design/` montrent l'état actuel des écrans (section 6).
 
 ## 1. Principes
 
-- **Une seule action principale par écran**, du blanc autour, et rien qui ne serve pas à comprendre ou à agir.
-- Pas de section qui répète la navigation : un bandeau photo, le contenu, et une galerie en bas si l'écran parle de villes.
-- Palette bleu aqua, choisie avec le logo (elle remplace la terre cuite de la première version) :
+- Palette de quatre couleurs, tirée de la terre cuite des photos (méthode « une couleur, quatre teintes ») ; le logo
+  prend le bleu atlantique des boutons :
 
   | Rôle | Couleur | Où |
   |---|---|---|
-  | Principale et accent | aqua `#0A7787` | boutons, liens, surtitres, icônes, éléments sélectionnés, barres de budget, assistant |
-  | Logo | aqua vif `#0E8FA3` | logo et liseré du haut seulement (trop clair pour un petit texte) |
-  | Clair | aqua pâle `#9FD0D7` | étiquettes, filets, dessins de fond |
-  | Foncé | bleu canard `#12343B` | titres et texte |
+  | Principale | terre cuite `#984F33` | surtitres, icônes, éléments sélectionnés (puces, boutons bascule, onglets), barres de budget |
+  | Accent | bleu atlantique `#1E679E` | **uniquement ce qui se clique** : boutons pleins, liens, bouton de l'assistant, focus des champs |
+  | Clair | argile pâle `#CFA99A` | étiquettes, filets, dessins de fond |
+  | Foncé | brun profond `#3A1E13` | titres et texte |
 
-  Les statuts (succès, attente, erreur) gardent leurs couleurs.
+  Les dessins de fond sont surtout en bleu pâle `#8FB3CF` (environ 70 %, pour faire exister l'accent), le reste en
+  argile pâle. Les statuts (succès, attente, erreur) gardent leurs couleurs.
 - Fond blanc ; le reste de la couleur vient des photos, qui bougent (carrousels, galeries).
 - Titres en serif (Fraunces, graisse 400) et texte en Inter. Le titre principal d'un écran peut mettre un mot en
   italique avec `<em>`, par exemple `<h1>Mes <em>voyages</em></h1>`.
-- Au-dessus du titre, un surtitre en petites capitales aqua (`.surtitre`) situe l'écran.
+- Au-dessus du titre, un surtitre en petites capitales terre cuite (`.surtitre`) situe l'écran.
 - Logo `<app-logo>` (`shared/logo.ts`) : le « f » se prolonge en une volute où pend une lanterne marocaine, dont la
   flamme est une étoile (« safar », le voyage ; « nova », l'étoile). Il prend la couleur du texte parent et sa hauteur
-  est celle de `font-size` : aqua `--sn-logo` dans la barre du haut, blanc sur une photo. L'icône de l'onglet
+  est celle de `font-size` : bleu `--sn-logo` (= `--sn-accent`) dans la barre du haut, blanc sur une photo. L'icône de l'onglet
   (`public/favicon.svg`) reprend la lanterne.
-- Un liseré aqua uni de 10 px borde le haut de l'application (`layout/shell`).
-- Dessins au trait pâles derrière les écrans (`<app-fond-dessins>`), toujours sous le contenu.
+- Dessins au trait pâles derrière les écrans (`<app-fond-dessins>`), toujours sous le contenu : environ 7 sur 10
+  en bleu, 3 sur 10 en argile (`couleur: 'bleu' | 'terre'` dans chaque composition).
 - Angles arrondis : 18 px pour les cartes et les photos, 12 px pour les champs et les encarts.
 - Rien d'inventé : pas de notes, d'avis ni de prix qui ne viennent pas de l'API.
 
 ## 2. Ce qui change sans rien faire
 
-- `src/styles.scss` règle le thème Material : boutons en pilule (pleins en aqua), champs arrondis, onglets, puces
-  et boutons bascule sélectionnés en aqua, interrupteurs, tableaux et barres de progression. Les écrans de B
+- `src/styles.scss` règle le thème Material : boutons en pilule (pleins en bleu), champs arrondis, onglets, puces
+  et boutons bascule sélectionnés en terre cuite, interrupteurs, tableaux et barres de progression. Les écrans de B
   prennent déjà ce style.
 - Les anciens jetons restent valables et suivent la palette :
   `--sn-ocean` et `--sn-terre` valent `--sn-principale`, `--sn-ocean-clair` et `--sn-terre-clair` valent `--sn-doux`,
@@ -59,12 +58,12 @@ sections). Elles restent là pour mémoire.
 
 | Jeton | Rôle |
 |---|---|
-| `--sn-principale` (+ `-fonce` au survol) | aqua |
-| `--sn-logo` | aqua vif, logo et liseré |
-| `--sn-accent` (+ `-fonce` au survol) | même aqua, pour ce qui se clique |
-| `--sn-clair`, `--sn-bleu-clair` | aqua pâle et bleu pâle (étiquettes) |
-| `--sn-fonce` = `--sn-encre` | bleu canard, texte |
-| `--sn-gris` | texte secondaire (gris bleuté) |
+| `--sn-principale` (+ `-fonce` au survol) | terre cuite |
+| `--sn-logo` | couleur du logo (= `--sn-accent`, le bleu des boutons) |
+| `--sn-accent` (+ `-fonce` au survol) | bleu atlantique, seulement pour ce qui se clique |
+| `--sn-clair`, `--sn-bleu-clair` | argile pâle et bleu pâle (dessins, étiquettes) |
+| `--sn-fonce` = `--sn-encre` | brun profond, texte |
+| `--sn-gris` | texte secondaire (gris chaud) |
 | `--sn-bord`, `--sn-doux`, `--sn-teinte` | bordures, surfaces discrètes, fond des étiquettes |
 | `--sn-fond` | blanc |
 | `--sn-rayon` / `--sn-rayon-petit` | 18 px / 12 px |
@@ -75,7 +74,7 @@ sections). Elles restent là pour mémoire.
 
 | Classe | Usage |
 |---|---|
-| `.page` | conteneur d'un écran (1120 px max, marges) |
+| `.page` | conteneur d'un écran (1240 px max, marges) |
 | `.entete-page`, `.surtitre`, `.sous-titre` | en-tête d'écran |
 | `.carte` | encart blanc bordé |
 | `.chiffres-cles` + `.chiffre` | ligne de chiffres séparés par des filets (documents, journal) |
@@ -91,7 +90,17 @@ sections). Elles restent là pour mémoire.
   légende et points en haut à droite, pause au survol. Autres entrées : `photo` (une seule), `titre`, `accent`
   (mot en italique après le titre : `titre="Mes" accent="voyages"`), `surtitre`, `sousTitre`, `compact` (bandeau
   moins haut, pour l'en-tête d'un écran). Le contenu projeté devient des puces sous le titre ; un élément avec
-  l'attribut `coin` se place en bas à droite. Exemple : en-tête de `dossier-voyage.html`.
+  l'attribut `coin` se place en bas à droite. Exemple : en-tête de `dossier-voyage.html`. `pleineLargeur` : photo d'un
+  bord à l'autre de l'écran, haute, texte centré à gauche, bas libre pour une barre posée dessus (accueil du voyageur).
+- `<app-formulaire-voyage>` (`formulaire-voyage.ts`, partie B) : création d'un voyage. `[barre]="true"` le présente en
+  une ligne blanche arrondie (destination, départ, retour, voyageurs, budget, « Créer le voyage »), à cheval sur le bas
+  de la photo d'accueil ; `[depart]` peut changer après coup (ex. « Créer un voyage à ces dates »).
+- `<app-bouton-panneau>` (`bouton-panneau.ts`) : icône de panneau latéral (cadre et bande, teintée quand le panneau
+  est visible) qui affiche ou masque une colonne. Entrées `cote` (`gauche` ou `droite`), `libelle` (« les
+  conversations »), `ouvert` ; sortie `(basculer)` avec le nouvel état.
+- `<app-texte-riche [texte]="…">` (`texte-riche.ts`) : affiche une réponse de l'assistant avec le gras, l'italique,
+  les listes à puces ou numérotées et les petits titres du Markdown, au lieu des astérisques bruts. Aucun HTML n'est
+  produit : chaque morceau est affiché comme du texte. Les messages du voyageur restent en texte brut.
 - `<app-galerie-photos>` (`galerie-photos.ts`) : bande de photos légendées qui avance seule toutes les 5 s, avec des
   flèches. Entrées `titre`, `photos`, `intervalle`.
 - `<app-carte-photo>` (`carte-photo.ts`) : photo en haut, texte dessous. Entrées `photo`, `titre`, `surtitre`,
@@ -110,7 +119,7 @@ sections). Elles restent là pour mémoire.
 ### Survol
 
 Au survol, **c'est la couleur du texte qui change, sans fond qui apparaît derrière** : liens et boutons texte
-passent à l'aqua foncé, liens de navigation et éléments de liste à l'aqua. `styles.scss` règle déjà les
+passent au bleu foncé, liens de navigation et éléments de liste à la terre cuite. `styles.scss` règle déjà les
 composants Material (`--mat-sys-hover-state-layer-opacity: 0`, onde du clic désactivée dans `app.config.ts`). Dans
 tes `.scss`, écris donc `:hover { color: … }` et jamais `:hover { background: … }`. Seuls les boutons pleins et les
 cartes (bordure bleue) gardent un changement de fond ou de bordure.
@@ -141,11 +150,21 @@ Le lieu de chaque photo a été vérifié sur sa page Unsplash (`docs/images/cre
 ## 4. Écran par écran
 
 - **Connexion et Inscription** : à gauche, les photos en fondu (`<app-visuel-connexion>`) ; à droite, le formulaire.
-- **Mes voyages / Dossiers** : bandeau avec le prochain départ, une carte par voyage (photo, dates, budget, réservations), galerie. Pour le
-  voyageur, « À venir » défile (`<app-bande-defilante>`) dès que les cartes ne tiennent plus à l'écran.
-- **Voyage** : bandeau, itinéraire jour par jour séparé par des filets, budget à droite, réservations, galerie.
-- **Assistant** : la liste des conversations et le fil. À l'accueil, un bandeau et quatre exemples.
-- **Réserver / Catalogue** : bandeau de la ville choisie, formulaire, résultats en liste. Pas de photo de ville sur une offre.
+- **Accueil du voyageur** : grande photo d'un bord à l'autre (titre, bouton « Planifier avec l'assistant », prochain
+  départ), barre « Créer un voyage » posée dessus, quatre garanties ; puis « Mes voyages » (chiffres clés, réservations
+  sans voyage, cartes À venir et Passés), trois sections (l'assistant dans un encadré clair, « Réserver vous-même »
+  avec une photo par ville, « Vos préférences ») et la galerie.
+- **Dossiers (conseiller)** : bandeau, chiffres clés, une carte par voyage, galerie.
+- **Voyage** : bandeau avec compte à rebours, frise des jours avec une photo par jour, budget à droite (barre seulement
+  si un budget est fixé), « Créer l'itinéraire » si le voyage n'en a pas, réservations, galerie.
+- **Assistant** : trois colonnes. Liste des conversations, fil au milieu qui défile sans barre visible
+  (comme ChatGPT ou Claude), colonne de droite avec la destination en photos et des raccourcis. Les deux colonnes se
+  masquent avec l'icône de panneau en haut de chacune ; masquées, elles deviennent une colonne étroite (« + » à gauche,
+  raccourcis en icônes à droite), le fil et la carte d'itinéraire s'élargissent dans la place libérée (jusqu'à
+  1400 px), et le choix est gardé d'une visite à l'autre. À l'accueil : bandeau,
+  exemples et ce que fait l'assistant. La carte d'itinéraire a une photo de la ville et une photo par jour.
+- **Réserver / Catalogue** : bandeau de la ville choisie avec sa présentation, trois étapes, formulaire, résultats
+  avec icône ronde. Pas de photo de ville sur une offre.
   L'adresse `/offres?destination=fes` ouvre l'écran sur une ville.
 - **Préférences, espace conseiller, administration** : un titre et le contenu, sans bandeau photo.
 
@@ -160,12 +179,12 @@ Le lieu de chaque photo a été vérifié sur sa page Unsplash (`docs/images/cre
 - Commentaires en français, comme le reste du projet. Un commit par écran.
 - Vérifier chaque écran avec `npm start` à 1440 px et à 390 px de large, avec les comptes Anas et Conseiller.
 
-## 6. Captures de la première version
+## 6. Captures
 
 | Fichier | Écran |
 |---|---|
-| `01-connexion.webp` | connexion, photos des villes en fondu |
-| `02-mes-voyages.webp` | tableau de bord : bandeau en carrousel, cartes photo, galerie |
+| `01-connexion.webp` | connexion (partie B), photos des villes en fondu |
+| `02-mes-voyages.webp` | accueil du voyageur : grande photo, barre « Créer un voyage », garanties, Mes voyages |
 | `03-dossier-voyage.webp` | bandeau, frise des jours avec photos, budget à droite |
 | `04-dossier-deux-villes.webp` | itinéraire sur deux villes |
 | `05-admin-documents.webp` | écran d'administration (tableau) |
@@ -173,8 +192,8 @@ Le lieu de chaque photo a été vérifié sur sa page Unsplash (`docs/images/cre
 | `07-petit-ecran.webp` | dossier et tiroir de navigation à 390 px |
 | `08-dossier-sans-itineraire.webp` | voyage sans itinéraire : carrousel, réservations, galerie |
 | `09-preparer.webp` | tableau de bord : sections « Demandez à l'assistant », « Réserver vous-même » et « Vos préférences » |
-| `10-assistant.webp`, `11-reserver.webp` | assistant et offres refaits |
-| `12-preferences-avant.webp`, `13-conseiller-avant.webp` | préférences et espace conseiller, avant retouche |
+| `10-assistant.webp`, `11-reserver.webp` | assistant (accueil et conversation) et écran Réserver |
+| `12-preferences-avant.webp`, `13-conseiller-avant.webp` | préférences et espace conseiller |
 
-Les itinéraires et la conversation visibles sur ces captures ont été ajoutés à une base de test pour les besoins
-des captures ; ils ne sont pas dans le seed.
+Les itinéraires viennent de `python -m db.seed_itineraires` ; la conversation a été ajoutée à une base de test pour
+les besoins des captures.
