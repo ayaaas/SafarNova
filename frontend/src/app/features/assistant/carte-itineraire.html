@@ -1,19 +1,30 @@
 <section class="itineraire" aria-label="Itinéraire proposé">
+  <header class="tete">
+    @if (photoTete(); as ph) {
+      <img [src]="urlPhoto(ph, true)" [alt]="ph.alt" />
+    }
+    <div class="titre">
+      <span class="surtitre">Itinéraire proposé</span>
+      <h2>{{ destinations[itineraire().destination] ?? itineraire().destination }}, <em>{{ itineraire().jours.length }} jour{{ itineraire().jours.length > 1 ? 's' : '' }}</em></h2>
+    </div>
+  </header>
   <div class="corps">
-    <span class="surtitre">Itinéraire proposé</span>
-    <h2>{{ destinations[itineraire().destination] ?? itineraire().destination }}, <em>{{ itineraire().jours.length }} jour{{ itineraire().jours.length > 1 ? 's' : '' }}</em></h2>
     <p class="muet intro">Chaque étape vient d'un guide de l'agence, cité avec sa page.</p>
     @for (avertissement of itineraire().avertissements; track $index) {
       <p class="avertissement"><mat-icon>info</mat-icon> {{ avertissement }}</p>
     }
     <ol class="jours">
-      @for (jour of itineraire().jours; track jour.jour) {
+      @for (jour of itineraire().jours; track jour.jour; let j = $index) {
         <li class="jour">
+          @if (photosJours()[j]; as ph) {
+            <img class="vignette" [src]="urlPhoto(ph)" [alt]="ph.alt" loading="lazy" />
+          }
           <div class="contenu-jour">
             <span class="surtitre">Jour {{ jour.jour }}</span>
             <ol class="etapes">
-              @for (etape of jour.etapes; track $index) {
+              @for (etape of jour.etapes; track $index; let e = $index) {
                 <li>
+                  <span class="ordre">{{ e + 1 }}</span>
                   <div>
                     <strong>{{ etape.lieu }}</strong>
                     <span class="muet">

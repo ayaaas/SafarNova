@@ -9,13 +9,16 @@ import { Observable } from 'rxjs';
 import { messageErreur } from '../../core/erreurs';
 import { ecrire, lire } from '../../core/stockage';
 import { ActionEnAttente, ChatService, MessageChat, ReponseChat, ResumeConversation } from '../../services/chat.service';
-import { EXEMPLES_ASSISTANT } from '../../shared/assistant';
-import { statut } from '../../shared/libelles';
+import { CAPACITES_ASSISTANT, EXEMPLES_ASSISTANT } from '../../shared/assistant';
+import { DESTINATIONS, statut } from '../../shared/libelles';
 import { FondDessinsComponent } from '../../shared/fond-dessins';
+import { BoutonPanneau } from '../../shared/bouton-panneau';
 import { PhotoHeroComponent } from '../../shared/photo-hero';
 import { photosCarrousel, VILLES } from '../../shared/photos';
 import { SourceComponent } from '../../shared/source';
+import { TexteRiche } from '../../shared/texte-riche';
 import { CarteItineraire } from './carte-itineraire';
+import { PanneauDroit } from './panneau-droit';
 
 const OUTILS: Partial<Record<string, string>> = {
   rechercher_offres: "Recherche d'offres",
@@ -35,7 +38,8 @@ const OUTILS: Partial<Record<string, string>> = {
 /** Assistant conversationnel. L'adresse garde la conversation ouverte : /assistant?conversation=4 */
 @Component({
   selector: 'app-assistant',
-  imports: [DatePipe, FormsModule, MatButtonModule, MatIconModule, MatProgressBarModule, SourceComponent, CarteItineraire, PhotoHeroComponent, FondDessinsComponent],
+  imports: [DatePipe, FormsModule, MatButtonModule, MatIconModule, MatProgressBarModule, SourceComponent, CarteItineraire, PhotoHeroComponent, FondDessinsComponent,
+    BoutonPanneau, PanneauDroit, TexteRiche],
   templateUrl: './assistant.html',
   styleUrl: './assistant.scss',
 })
@@ -57,14 +61,30 @@ export class Assistant implements OnInit {
   protected saisie = signal('');
   protected peutEnvoyer = computed(() => !!this.saisie().trim() && !this.attente() && !this.chargement());
 
+  protected coteReduit = signal(lire('sn.cote.reduit') === 'oui'); // → grand écran : colonne de droite masquée, choix gardé aussi
+
   protected replierListe(reduite: boolean): void {
     this.listeReduite.set(reduite);
     ecrire('sn.conversations.reduites', reduite ? 'oui' : null);
   }
 
+  protected replierCote(reduit: boolean): void {
+    this.coteReduit.set(reduit);
+    ecrire('sn.cote.reduit', reduit ? 'oui' : null);
+  }
+
   protected statut = statut;
   protected exemples = EXEMPLES_ASSISTANT;
-  protected photosAccueil = photosCarrousel(VILLES, 8, 3); // → l'accueil montre les six destinations
+  protected capacites = CAPACITES_ASSISTANT;
+
+  // Photos : l'accueil montre les six destinations ; la colonne de droite suit la destination du dernier itinéraire
+  protected photosAccueil = photosCarrousel(VILLES, 8, 3);
+  protected destinationEnCours = computed(() => [...this.messages()].reverse().find((m) => m.itineraire)?.itineraire?.destination ?? null);
+  protected photosCote = computed(() => photosCarrousel(this.destinationEnCours() ? [this.destinationEnCours()!] : VILLES, 8));
+  protected nomDestination = computed(() => {
+    const d = this.destinationEnCours();
+    return d ? (DESTINATIONS[d] ?? d) : 'Six destinations';
+  });
 
   private fil = viewChild<ElementRef<HTMLElement>>('fil');
   private ouverture = 0; // → une réponse tardive ne doit pas s'afficher dans une autre conversation
