@@ -1,18 +1,117 @@
 :host { display: block; position: relative; isolation: isolate; min-height: 100%; } // → dessins de fond sous le contenu
-app-photo-hero { margin-bottom: 40px; }
-.titre-groupe { margin: 0 0 20px; }
-.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 40px 32px; margin-bottom: 56px; }
-.ligne { margin: 0; color: var(--sn-gris); font-size: .9rem; line-height: 1.45; }
-.depasse { color: var(--sn-erreur); }
-.attente { color: var(--sn-alerte); }
-.creer { margin-bottom: 36px; }
+// Les chiffres clés utilisent la classe commune .chiffres-cles (styles.scss)
+.titre-groupe { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin: 0 0 18px; }
+.titre-groupe h3 { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 1.6rem; }
+.titre-groupe .muet { font-family: Inter, Roboto, sans-serif; font-size: .9rem; }
+h3.titre-groupe { display: block; font-size: 1.6rem; }
+
+// Nouveau voyage et réservations sans voyage (partie B)
 .creation, .vide { margin-bottom: 48px; }
+.creer { margin: -8px 0 40px; }
 .choix { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
 .choix .mat-icon { opacity: 1; color: inherit; } // → les icônes des boutons ne suivent pas celle de l'encadré vide
-.reservations { list-style: none; margin: 0 0 56px; padding: 0; border-top: 1px solid var(--sn-bord); }
-.reservations li { display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; padding: 18px 0; border-bottom: 1px solid var(--sn-bord); }
+.reservations { list-style: none; margin: 0 0 48px; padding: 0; border-top: 1px solid var(--sn-bord); }
+.reservations li { display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; padding: 16px 0; border-bottom: 1px solid var(--sn-bord); }
 .reservations strong { font-weight: 600; }
-// À venir (voyageur) : trois cartes visibles, les autres défilent
-.a-venir { margin-bottom: 56px; }
-.a-venir .element { flex: none; width: calc((100% - 64px) / 3); min-width: 280px; scroll-snap-align: start; }
-@media (max-width: 700px) { .a-venir .element { width: 84%; min-width: 0; } }
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 36px 28px; margin-bottom: 48px; }
+
+.dates { margin: 0; color: var(--sn-gris); font-size: .88rem; }
+.budget { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; font-size: .88rem; }
+.budget mat-progress-bar { border-radius: 999px; --mat-progress-bar-track-height: 4px; --mat-progress-bar-active-indicator-height: 4px; }
+.budget .depasse { --mat-progress-bar-active-indicator-color: var(--sn-erreur); }
+.budget strong { font-weight: 600; }
+.etats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+
+app-photo-hero { margin-bottom: 28px; }
+
+// Accueil du voyageur : photo d'un bord à l'autre, barre de création à cheval sur son bas, promesses dessous
+.une app-photo-hero { margin: 0; }
+.une { margin-bottom: 8px; }
+.cta { height: 50px; padding: 0 24px; }
+.prochain { text-decoration: none; }
+.prochain:hover { text-decoration: underline; text-underline-offset: 3px; }
+.barre-creation { position: relative; z-index: 1; max-width: 1176px; margin: -64px auto 0; padding: 0 32px; }
+.promesses { list-style: none; max-width: 1176px; margin: 36px auto 0; padding: 0 32px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.promesses li { display: flex; align-items: center; gap: 14px; padding: 6px 22px; border-left: 1px solid var(--sn-bord); }
+.promesses li:first-child { border-left: 0; padding-left: 8px; }
+.promesses .mat-icon { flex: none; font-size: 28px; width: 28px; height: 28px; color: var(--sn-principale); }
+.promesses div { display: flex; flex-direction: column; gap: 2px; font-size: .84rem; color: var(--sn-gris); }
+.promesses strong { color: var(--sn-encre); font-weight: 600; font-size: .95rem; }
+.entete-voyages { margin: 24px 0 22px; }
+.entete-voyages h2 { font-size: clamp(2rem, 3.4vw, 2.8rem); margin: 0; }
+@media (max-width: 1000px) {
+  .promesses { grid-template-columns: 1fr 1fr; gap: 18px 0; }
+  .promesses li:nth-child(3) { border-left: 0; padding-left: 8px; }
+}
+@media (max-width: 700px) {
+  .barre-creation { margin-top: -110px; padding: 0 16px; }
+  .promesses { padding: 0 16px; grid-template-columns: 1fr; }
+  .promesses li { border-left: 0; padding-left: 8px; }
+}
+.page > mat-progress-bar { margin-top: 8px; }
+.galerie { margin: 8px 0 24px; }
+
+// Trois sections séparées pour le voyageur : l'assistant, réserver soi-même, les préférences
+.section { margin-bottom: 64px; }
+.section h2 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); margin: 4px 0 10px; }
+.section p { margin: 0; color: var(--sn-gris); line-height: 1.55; max-width: 44rem; }
+.section .surtitre { margin: 0; }
+
+// 1. L'assistant : encadré clair (terre cuite très pâle), texte à gauche, exemples à droite
+.assistant { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: center;
+  padding: 40px 44px; border-radius: 28px; background: var(--sn-teinte); }
+.assistant .intro { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.assistant .intro > a { margin-top: 24px; }
+.dessin-coin { position: absolute; right: 8%; bottom: -6px; width: 84px; color: var(--sn-bleu-clair); transform: rotate(-18deg); pointer-events: none; } // → petit avion au trait, à droite du bouton
+.capacites { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 12px; }
+.capacites li { display: flex; gap: 12px; align-items: flex-start; font-size: .9rem; color: var(--sn-gris); }
+.capacites .mat-icon { flex: none; color: var(--sn-principale); }
+.capacites strong { display: block; color: var(--sn-encre); font-weight: 600; }
+.exemples { position: relative; display: grid; gap: 10px; }
+.exemples > .muet { font-size: .85rem; }
+.exemple { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid transparent; border-radius: 16px; background: #fff;
+  font: inherit; color: var(--sn-encre); text-align: left; cursor: pointer; box-shadow: 0 4px 14px rgba(58, 30, 19, .06); transition: border-color .15s, color .15s; }
+.exemple:hover { border-color: var(--sn-accent); color: var(--sn-accent-fonce); }
+.exemple:focus-visible { outline: 2px solid var(--sn-accent); outline-offset: 2px; }
+.exemple .icone { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--sn-doux); color: var(--sn-principale); }
+.exemple .icone .mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.exemple .texte { flex: 1; }
+.exemple .fleche { color: var(--sn-accent); font-size: 18px; width: 18px; height: 18px; }
+
+// 2. Réserver soi-même : en-tête, puis une photo par ville
+.entete { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; margin-bottom: 22px; }
+.villes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.villes a { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 18px; overflow: hidden; background: var(--sn-teinte); color: #fff; text-decoration: none; }
+.villes img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.villes a::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 100%); }
+.villes .nom { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 1; font-family: var(--sn-serif); font-size: 1.35rem; line-height: 1.1; }
+.villes a:hover img { transform: scale(1.04); }
+.villes a:hover .nom { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.villes a:focus-visible { outline: 2px solid var(--sn-accent); outline-offset: 3px; }
+
+// 3. Préférences : texte à gauche, fiche à droite
+.preferences { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 40px; align-items: start; }
+.preferences .intro { display: flex; flex-direction: column; align-items: flex-start; }
+.preferences .intro > a { margin-top: 20px; }
+.fiche { padding: 24px 28px; border: 1px solid var(--sn-bord); border-radius: var(--sn-rayon); background: #fff; }
+.interets { display: grid; gap: 8px; padding-bottom: 16px; }
+.interets > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.interets .pastille { background: var(--sn-teinte); }
+.fiche dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.fiche dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--sn-bord); font-size: .9rem; }
+.fiche dt { color: var(--sn-gris); }
+.fiche dd { margin: 0; font-weight: 500; text-align: right; }
+
+@media (max-width: 1100px) {
+  .villes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .villes a { aspect-ratio: 4 / 3; }
+}
+@media (max-width: 900px) {
+  .assistant, .preferences { grid-template-columns: 1fr; gap: 24px; }
+  .assistant { padding: 28px 24px; }
+}
+@media (max-width: 600px) {
+  .villes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .fiche dl { grid-template-columns: 1fr; }
+  .section { margin-bottom: 48px; }
+}
